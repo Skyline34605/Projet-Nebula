@@ -7,9 +7,9 @@ const SAVE_KEY = "nebula-save";
 const stages = [
   {
     title: "SIGNAL BINAIRE",
-    description: "Un premier document a été dissimulé dans un endroit où l'on conserve les aliments au frais. Retrouve le papier et utilise la table ASCII binaire.",
-    answer: "LUNE",
-    hint: "Cherche dans le réfrigérateur."
+    description: "Un premier document a été dissimulé dans un endroit où l'on conserve les aliments au frais. Retrouve le document et utilise le bonne outil pour le décrypter.",
+    answer: "RAT",
+    hint: "Cherche dans le réfrigérateur(mais lequel :) )."
   },
   {
     title: "MESSAGE DÉCALÉ",
