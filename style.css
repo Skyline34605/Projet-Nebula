@@ -29,7 +29,11 @@ body {
   pointer-events: none;
   z-index: 5;
   opacity: .08;
-  background: repeating-linear-gradient(0deg, transparent 0 3px, #9cffb5 4px);
+  background: repeating-linear-gradient(
+    0deg,
+    transparent 0 3px,
+    #9cffb5 4px
+  );
 }
 
 .topbar {
@@ -70,7 +74,11 @@ body {
 }
 
 .panel {
-  background: linear-gradient(145deg, rgba(12,27,19,.97), rgba(6,15,10,.97));
+  background: linear-gradient(
+    145deg,
+    rgba(12,27,19,.97),
+    rgba(6,15,10,.97)
+  );
   border: 1px solid var(--line);
   box-shadow: 0 0 35px #0008, inset 0 0 25px #15332222;
   padding: clamp(20px, 4vw, 36px);
@@ -347,6 +355,13 @@ input:focus {
   line-height: 1.5;
 }
 
+.penalty-note {
+  color: #a38e65;
+  font: 10px 'Share Tech Mono', monospace;
+  letter-spacing: .5px;
+  margin-top: 10px;
+}
+
 .tools-panel {
   margin-bottom: 16px;
 }
@@ -360,6 +375,7 @@ input:focus {
 .tool {
   border-top: 1px solid #21442f;
   padding-top: 14px;
+  min-width: 0;
 }
 
 .tool h3 {
@@ -372,41 +388,58 @@ input:focus {
   font-size: 12px;
   line-height: 1.5;
   color: #8ca995;
-  min-height: 36px;
 }
 
-.tool-row {
-  display: flex;
-  gap: 6px;
+.reference-table {
+  width: 100%;
+  overflow-x: auto;
+  margin-top: 12px;
+  border: 1px solid #28583b;
+  background: #030906;
 }
 
-.tool-row input {
-  padding: 10px;
-  font-size: 12px;
+.reference-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 11px;
+  text-align: center;
 }
 
-.tool-row input[type=number] {
-  width: 65px;
+.reference-table th,
+.reference-table td {
+  border: 1px solid #1d4933;
+  padding: 7px 5px;
+  color: #b9d1c0;
 }
 
-.tool-row button {
-  padding: 9px;
-  font-size: 10px;
+.reference-table th {
+  color: var(--green);
+  background: #10251a;
+}
+
+.reference-table td {
   white-space: nowrap;
 }
 
-output {
-  display: block;
+.ascii-table table {
+  font-size: 10px;
+}
+
+.ascii-table th,
+.ascii-table td {
+  padding: 7px 4px;
+}
+
+.reference-table tr:hover td {
+  background: #10251a;
   color: var(--green);
-  font: 13px 'Share Tech Mono', monospace;
-  min-height: 20px;
-  margin-top: 9px;
-  overflow-wrap: anywhere;
 }
 
 .periodic {
   display: flex;
   gap: 8px;
+  margin: 15px 0;
 }
 
 .periodic span {
