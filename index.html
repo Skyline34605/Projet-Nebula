@@ -1,16 +1,91 @@
-<!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PROJET NÉBULA — Terminal</title><link rel="stylesheet" href="style.css"></head>
-<body><header>NÉBULA // TERMINAL DE CONFINEMENT <span id="clock"></span></header><main>
-<section id="intro" class="panel"><p class="eyebrow">DOSSIER CLASSIFIÉ</p><h1>PROJET <em>NÉBULA</em></h1><h2>LE DERNIER PROTOCOLE</h2><div class="alert">ALERTE : l’IA NÉBULA a verrouillé le laboratoire. Quatre clés physiques sont cachées dans la maison.</div><p>Tu es le dernier technicien. Explore la maison, trouve les messages cachés, déchiffre-les à l’aide des manuels de référence et saisis les réponses. Commence près du réfrigérateur.</p><p><b>1 joueur · 30 minutes · difficulté élevée</b></p><button id="start">LANCER LA MISSION</button></section>
-<section id="game" class="hidden">
-<div class="stats"><div class="panel"><small>TEMPS RESTANT</small><strong id="timer">30:00</strong><div class="bar"><i id="timebar"></i></div></div><div class="panel"><small>CLÉS TROUVÉES</small><strong><span id="count">0</span>/4</strong><div id="keys">□□□□</div></div></div>
-<section class="panel"><p class="eyebrow">RECHERCHE ACTIVE</p><h2 id="title"></h2><p id="description"></p><div class="terminal"><small>MESSAGE RÉCUPÉRÉ // LECTURE SEULE</small><pre id="cipher"></pre></div><label for="answer">MOT DE PASSE DÉCHIFFRÉ</label><div class="answer"><input id="answer" placeholder="Saisir le résultat"><button id="validate">AUTHENTIFIER</button></div><p id="feedback"></p><button class="link" id="hint">DEMANDER UN INDICE (−1 MIN)</button><p id="hinttext" class="hint hidden"></p><p id="next" class="next hidden"></p></section>
-<section class="panel"><p class="eyebrow">BASE DE CONNAISSANCES</p><h2>MANUELS DE DÉCRYPTAGE</h2><p>Ces documents donnent des correspondances et des règles. Aucun convertisseur automatique : effectue toi-même le décryptage.</p>
-<details open><summary>01 — TABLE ASCII (MAJUSCULES)</summary><p>Chaque caractère correspond à un octet de 8 bits. Repère la séquence binaire exacte.</p><div class="scroll"><table><tr><th>LETTRE</th><th>DÉCIMAL</th><th>BINAIRE</th></tr><tr><td>A</td><td>65</td><td><code>01000001</code></td></tr><tr><td>B</td><td>66</td><td><code>01000010</code></td></tr><tr><td>C</td><td>67</td><td><code>01000011</code></td></tr><tr><td>D</td><td>68</td><td><code>01000100</code></td></tr><tr><td>E</td><td>69</td><td><code>01000101</code></td></tr><tr><td>F</td><td>70</td><td><code>01000110</code></td></tr><tr><td>G</td><td>71</td><td><code>01000111</code></td></tr><tr><td>H</td><td>72</td><td><code>01001000</code></td></tr><tr><td>I</td><td>73</td><td><code>01001001</code></td></tr><tr><td>J</td><td>74</td><td><code>01001010</code></td></tr><tr><td>K</td><td>75</td><td><code>01001011</code></td></tr><tr><td>L</td><td>76</td><td><code>01001100</code></td></tr><tr><td>M</td><td>77</td><td><code>01001101</code></td></tr><tr><td>N</td><td>78</td><td><code>01001110</code></td></tr><tr><td>O</td><td>79</td><td><code>01001111</code></td></tr><tr><td>P</td><td>80</td><td><code>01010000</code></td></tr><tr><td>Q</td><td>81</td><td><code>01010001</code></td></tr><tr><td>R</td><td>82</td><td><code>01010010</code></td></tr><tr><td>S</td><td>83</td><td><code>01010011</code></td></tr><tr><td>T</td><td>84</td><td><code>01010100</code></td></tr><tr><td>U</td><td>85</td><td><code>01010101</code></td></tr><tr><td>V</td><td>86</td><td><code>01010110</code></td></tr><tr><td>W</td><td>87</td><td><code>01010111</code></td></tr><tr><td>X</td><td>88</td><td><code>01011000</code></td></tr><tr><td>Y</td><td>89</td><td><code>01011001</code></td></tr><tr><td>Z</td><td>90</td><td><code>01011010</code></td></tr></table></div></details>
-<details><summary>02 — ALPHABET DE CÉSAR</summary><p>Un chiffrement de César remplace chaque lettre par une autre située à une distance fixe. Pour déchiffrer, recule du même nombre de positions. Le tableau montre une rotation de trois positions.</p><div class="mono">CLAIR :   ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>CHIFFRÉ : DEFGHIJKLMNOPQRSTUVWXYZABC</div><p>Après A, on revient à Z. Déduis le sens du décalage grâce au message.</p></details>
-<details><summary>03 — ALPHABET MORSE</summary><div class="morse">A .- &nbsp; B -... &nbsp; C -.-. &nbsp; D -.. &nbsp; E .<br>F ..-. &nbsp; G --. &nbsp; H .... &nbsp; I .. &nbsp; J .---<br>K -.- &nbsp; L .-.. &nbsp; M -- &nbsp; N -. &nbsp; O ---<br>P .--. &nbsp; Q --.- &nbsp; R .-. &nbsp; S ... &nbsp; T -<br>U ..- &nbsp; V ...- &nbsp; W .-- &nbsp; X -..- &nbsp; Y -.-- &nbsp; Z --..</div><p>Chaque groupe séparé par un espace correspond à une lettre.</p></details>
-<details><summary>04 — EXTRAIT DU TABLEAU PÉRIODIQUE</summary><p>Le numéro atomique est le nombre associé à chaque élément. Lis les numéros dans l’ordre des symboles.</p><div class="elements">H 1　 C 6　 N 7　 O 8　 F 9<br>Ne 10　 Na 11　 Mg 12　 Al 13　 Si 14</div></details>
-</section><button class="link" id="reset">RÉINITIALISER LA MISSION</button></section>
-<section id="win" class="panel hidden"><p class="eyebrow">PROTOCOLE RESTAURÉ</p><h1>MISSION <em>ACCOMPLIE</em></h1><p>Les quatre clés ont été authentifiées. NÉBULA est neutralisée.</p><h2>DERNIÈRE DIRECTIVE</h2><p>La récompense se trouve dans le placard à vêtements.</p><button id="replay">RECOMMENCER</button></section>
-<section id="lose" class="panel hidden"><h1>TEMPS <em>ÉCOULÉ</em></h1><p>Le protocole n’a pas été restauré à temps.</p><button id="retry">RÉESSAYER</button></section>
-<footer>NEBULA SYSTEMS // BUILD 2.0</footer></main><script src="script.js"></script></body></html>
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PROJET NÉBULA — Le dernier protocole</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="terminal">
+    <header>
+      <div class="brand">NÉBULA / TERMINAL SÉCURISÉ</div>
+      <div class="status">● SYSTÈME EN LIGNE</div>
+    </header>
+
+    <section class="hero">
+      <p class="eyebrow">ARCHIVE CLASSIFIÉE · ACCÈS RESTREINT</p>
+      <h1>LE DERNIER<br><span>PROTOCOLE</span></h1>
+      <p>
+        Une séquence de récupération a été déclenchée.
+        Retrouve les documents physiques dissimulés dans la maison,
+        déchiffre chaque code et entre le résultat dans ce terminal.
+      </p>
+    </section>
+
+    <section class="dashboard">
+      <div class="panel">
+        <p class="label">TEMPS RESTANT</p>
+        <div id="timer">30:00</div>
+        <div class="track"><div id="timer-bar"></div></div>
+      </div>
+
+      <div class="panel">
+        <p class="label">PROGRESSION</p>
+        <div class="progress-number"><span id="completed">0</span>/4</div>
+        <div class="track"><div id="progress-bar"></div></div>
+      </div>
+    </section>
+
+    <section class="panel mission" id="mission">
+      <p class="eyebrow">DIRECTIVE ACTIVE</p>
+      <div class="mission-head">
+        <h2 id="step-title">Point de recherche 01</h2>
+        <span id="step-tag">ÉTAPE 01 / 04</span>
+      </div>
+
+      <div class="clue-box">
+        <p class="label">INDICE DE LOCALISATION</p>
+        <p id="clue">
+          Le froid conserve bien plus que les aliments.
+          Cherche là où la température reste basse.
+        </p>
+      </div>
+
+      <p class="instruction">
+        Trouve le papier caché à cet endroit.
+        Déchiffre le code inscrit dessus, puis saisis
+        le résultat dans le terminal.
+      </p>
+
+      <form id="answer-form">
+        <label for="answer">MOT DE PASSE / CODE DÉCHIFFRÉ</label>
+        <div class="input-row">
+          <input id="answer" type="text"
+            placeholder="Saisir le résultat..."
+            autocomplete="off" required>
+          <button type="submit">VALIDER ↗</button>
+        </div>
+        <p id="feedback"></p>
+      </form>
+    </section>
+
+    <section class="panel final hidden" id="final-panel">
+      <p class="eyebrow">PROTOCOLE RESTAURÉ</p>
+      <h2>ACCÈS FINAL AUTORISÉ</h2>
+      <p>
+        Les quatre séquences ont été validées.
+        Le dernier élément est dissimulé dans le placard à vêtements.
+      </p>
+      <div class="final-code">NÉBULA — ACCÈS AUTORISÉ</div>
+    </section>
+
+    <footer>
+      PROJET NÉBULA · DOSSIER 07-A
+    </footer>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
