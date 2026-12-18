@@ -1,5 +1,7 @@
 
 (() => {
+
+  // ÉTAPES DE LA MISSION
   const stages = [
     {
       title: "CLÉ 01 // SIGNAL BINAIRE",
@@ -40,6 +42,7 @@
   const ending = $("ending");
   const timeout = $("timeout");
 
+  // SAUVEGARDE
   const saved = (() => {
     try {
       return JSON.parse(localStorage.getItem("nebula-save") || "null");
@@ -48,25 +51,28 @@
     }
   })();
 
+  // HORLOGE
   function updateClock() {
-    $("clock").textContent = new Date().toLocaleTimeString("fr-FR", {
-      hour12: false
-    });
+    $("clock").textContent = new Date().toLocaleTimeString(
+      "fr-FR",
+      { hour12: false }
+    );
   }
 
   updateClock();
   setInterval(updateClock, 1000);
 
+  // SAUVEGARDE DE LA SESSION
   function save() {
     try {
-      localStorage.setItem("nebula-save", JSON.stringify({
-        stage,
-        remaining,
-        started
-      }));
+      localStorage.setItem(
+        "nebula-save",
+        JSON.stringify({ stage, remaining, started })
+      );
     } catch {}
   }
 
+  // AFFICHAGE DES ÉTAPES
   function showStage() {
     const s = stages[stage];
 
@@ -92,6 +98,7 @@
       : "AFFICHER UN INDICE";
   }
 
+  // CHRONOMÈTRE
   function updateTimer() {
     const m = Math.floor(remaining / 60);
     const s = remaining % 60;
@@ -130,6 +137,7 @@
     timerId = setInterval(tick, 1000);
   }
 
+  // DÉMARRAGE
   function begin(resume = false) {
     intro.classList.add("hidden");
     ending.classList.add("hidden");
@@ -145,15 +153,23 @@
     save();
 
     if (resume) {
-      $("feedback").textContent = "SESSION PRÉCÉDENTE RESTAURÉE.";
+      $("feedback").textContent =
+        "SESSION PRÉCÉDENTE RESTAURÉE.";
     }
   }
 
+  // VALIDATION DES RÉPONSES
   function validate() {
-    const value = $("answer").value.trim().toUpperCase().replace(/\s+/g, "");
+    const value = $("answer").value
+      .trim()
+      .toUpperCase()
+      .replace(/\s+/g, "");
 
     if (value === stages[stage].answer) {
-      $("feedback").textContent = "CLÉ ACCEPTÉE // ACCÈS AUTORISÉ.";
+
+      $("feedback").textContent =
+        "CLÉ ACCEPTÉE // ACCÈS AUTORISÉ.";
+
       $("feedback").className = "feedback good";
 
       stage++;
@@ -162,25 +178,35 @@
 
       if (stage === stages.length) {
         stopTimer();
+
         game.classList.add("hidden");
         ending.classList.remove("hidden");
+
         localStorage.removeItem("nebula-save");
+
       } else {
         setTimeout(showStage, 650);
       }
+
     } else {
-      $("feedback").textContent = "CLÉ REFUSÉE // RÉESSAYER.";
+
+      $("feedback").textContent =
+        "CLÉ REFUSÉE // RÉESSAYER.";
+
       $("feedback").className = "feedback";
     }
   }
 
+  // BOUTONS PRINCIPAUX
   $("startBtn").addEventListener("click", () => begin());
+
   $("validateBtn").addEventListener("click", validate);
 
   $("answer").addEventListener("keydown", e => {
     if (e.key === "Enter") validate();
   });
 
+  // INDICES
   $("hintBtn").addEventListener("click", () => {
     hintShown = !hintShown;
 
@@ -191,6 +217,7 @@
       : "AFFICHER UN INDICE";
   });
 
+  // RÉINITIALISATION
   function reset() {
     stopTimer();
 
@@ -210,7 +237,9 @@
   }
 
   $("resetBtn").addEventListener("click", () => {
-    if (confirm("Réinitialiser toute la mission ?")) reset();
+    if (confirm("Réinitialiser toute la mission ?")) {
+      reset();
+    }
   });
 
   $("replayBtn").addEventListener("click", reset);
@@ -220,54 +249,99 @@
   const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
   $("caesarBtn").addEventListener("click", () => {
-    const shift = ((parseInt($("caesarShift").value, 10) || 0) % 26 + 26) % 26;
+
+    const shift =
+      ((parseInt($("caesarShift").value, 10) || 0) % 26 + 26) % 26;
 
     $("caesarOutput").textContent =
-      [...$("caesarInput").value.toUpperCase()].map(c => {
-        const i = alphabet.indexOf(c);
-        return i < 0 ? c : alphabet[(i - shift + 26) % 26];
-      }).join("");
+      [...$("caesarInput").value.toUpperCase()]
+        .map(c => {
+          const i = alphabet.indexOf(c);
+
+          return i < 0
+            ? c
+            : alphabet[(i - shift + 26) % 26];
+        })
+        .join("");
   });
 
   // OUTIL MORSE
   const morse = {
-    ".-":"A", "-...":"B", "-.-.":"C", "-..":"D",
-    ".":"E", "..-.":"F", "--.":"G", "....":"H",
-    "..":"I", ".---":"J", "-.-":"K", ".-..":"L",
-    "--":"M", "-.":"N", "---":"O", ".--.":"P",
-    "--.-":"Q", ".-.":"R", "...":"S", "-":"T",
-    "..-":"U", "...-":"V", ".--":"W", "-..-":"X",
-    "-.--":"Y", "--..":"Z",
-    "-----":"0", ".----":"1", "..---":"2",
-    "...--":"3", "....-":"4", ".....":"5",
-    "-....":"6", "--...":"7", "---..":"8",
-    "----.":"9"
+    ".-": "A",
+    "-...": "B",
+    "-.-.": "C",
+    "-..": "D",
+    ".": "E",
+    "..-.": "F",
+    "--.": "G",
+    "....": "H",
+    "..": "I",
+    ".---": "J",
+    "-.-": "K",
+    ".-..": "L",
+    "--": "M",
+    "-.": "N",
+    "---": "O",
+    ".--.": "P",
+    "--.-": "Q",
+    ".-.": "R",
+    "...": "S",
+    "-": "T",
+    "..-": "U",
+    "...-": "V",
+    ".--": "W",
+    "-..-": "X",
+    "-.--": "Y",
+    "--..": "Z",
+    "-----": "0",
+    ".----": "1",
+    "..---": "2",
+    "...--": "3",
+    "....-": "4",
+    ".....": "5",
+    "-....": "6",
+    "--...": "7",
+    "---..": "8",
+    "----.": "9"
   };
 
   $("morseBtn").addEventListener("click", () => {
-    $("morseOutput").textContent =
-      $("morseInput").value.trim()
-        .split(/\s{2,}|\//)
-        .map(word =>
-          word.split(" ")
-            .map(code => morse[code] || "?")
-            .join("")
-        )
-        .join(" ");
+
+    const input = $("morseInput").value.trim();
+
+    if (!input) {
+      $("morseOutput").textContent = "";
+      return;
+    }
+
+    $("morseOutput").textContent = input
+      .split(/\s{2,}|\/+/)
+      .map(word =>
+        word.trim().split(/\s+/)
+          .map(code => morse[code] || "?")
+          .join("")
+      )
+      .join(" ");
   });
 
   // OUTIL BINAIRE ASCII
   $("binaryBtn").addEventListener("click", () => {
-    const parts = $("binaryInput").value.trim().split(/\s+/);
 
-    if (!parts.length || parts.some(x => !/^[01]{8}$/.test(x))) {
+    const input = $("binaryInput").value.trim();
+    const parts = input ? input.split(/\s+/) : [];
+
+    if (
+      !parts.length ||
+      parts.some(x => !/^[01]{8}$/.test(x))
+    ) {
       $("binaryOutput").textContent =
         "Format attendu : groupes de 8 bits.";
       return;
     }
 
-    $("binaryOutput").textContent =
-      parts.map(x => String.fromCharCode(parseInt(x, 2))).join("");
+    $("binaryOutput").textContent = parts
+      .map(x => String.fromCharCode(parseInt(x, 2)))
+      .join("");
   });
 
   // REPRISE D'UNE SESSION
@@ -279,10 +353,12 @@
     Number.isFinite(saved.remaining) &&
     saved.remaining > 0
   ) {
+
     stage = saved.stage;
     remaining = saved.remaining;
 
     const resume = document.createElement("button");
+
     resume.className = "secondary";
     resume.style.marginTop = "12px";
     resume.textContent = "REPRENDRE LA SESSION";
@@ -293,4 +369,5 @@
   }
 
   updateTimer();
+
 })();
