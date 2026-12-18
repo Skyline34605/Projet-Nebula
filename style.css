@@ -1,2 +1,247 @@
-@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Space+Grotesk:wght@400;600;700&display=swap');
-:root{--g:#73ff9d;--bg:#050a08;--p:#0a1510;--line:#1d4933}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#10251a,var(--bg) 65%);color:#d9f4e1;font-family:'Space Grotesk',sans-serif}header{padding:18px 5%;border-bottom:1px solid var(--line);font:12px 'Share Tech Mono';color:var(--g);display:flex;justify-content:space-between}main{width:min(900px,92%);margin:35px auto}.panel{background:var(--p);border:1px solid var(--line);padding:clamp(18px,4vw,32px);margin-bottom:16px;box-shadow:0 0 25px #0007}.eyebrow,small,label{font:11px 'Share Tech Mono';letter-spacing:1.5px;color:var(--g)}h1{font-size:clamp(38px,8vw,68px);margin:12px 0}h1 em{color:var(--g);font-style:normal}h2{font:22px 'Share Tech Mono'}p{line-height:1.65;color:#b9d1c0}.alert{padding:15px;border-left:3px solid #ff6464;background:#35141455;color:#ffd0d0;margin:20px 0}button{background:var(--g);color:#061109;border:1px solid var(--g);padding:12px 17px;font:13px 'Share Tech Mono';cursor:pointer}button:hover{box-shadow:0 0 15px #73ff9d66}.hidden{display:none!important}.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}.stats .panel{margin:0}.stats strong{display:block;color:var(--g);font:38px 'Share Tech Mono';margin:7px 0}.bar{height:5px;background:#1a3022}.bar i{display:block;height:100%;width:100%;background:var(--g)}.terminal{background:#020704;border:1px solid #28583b;padding:15px;margin:20px 0}.terminal pre{white-space:pre-wrap;color:var(--g);font:22px 'Share Tech Mono';letter-spacing:2px}.answer{display:flex;gap:8px;margin-top:8px}input{flex:1;min-width:0;background:#030906;border:1px solid #28583b;color:var(--g);padding:12px;font:15px 'Share Tech Mono'}#feedback{min-height:18px;color:#ff7777;font:12px 'Share Tech Mono'}.link{background:none;color:var(--g);border:0;text-decoration:underline;padding:8px 0}.hint,.next{padding:12px;background:#18251a;border-left:2px solid #d5c36a}.next{border-color:var(--g);color:var(--g)}details{border:1px solid #244c36;padding:13px;margin:10px 0;background:#07110b}summary{cursor:pointer;color:var(--g);font:14px 'Share Tech Mono'}.scroll{max-height:280px;overflow:auto}table{width:100%;border-collapse:collapse;font:12px 'Share Tech Mono'}td,th{text-align:left;padding:5px;border-bottom:1px solid #183b27}th{color:var(--g);position:sticky;top:0;background:#0b1b11}.mono,.morse,.elements{font:13px 'Share Tech Mono';color:var(--g);line-height:2;overflow-wrap:anywhere}.success{color:var(--g)}footer{text-align:center;color:#45614d;font:10px 'Share Tech Mono';padding:22px}@media(max-width:600px){.stats{grid-template-columns:1fr}.answer{flex-direction:column}}
+
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&family=Rajdhani:wght@500;600;700&display=swap');
+
+:root {
+  --bg: #070b12;
+  --panel: #0d1420;
+  --cyan: #5ee7ef;
+  --text: #dce8f1;
+  --muted: #7790a3;
+  --green: #73e6a5;
+  --red: #ff6677;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: radial-gradient(ellipse at top, #142b3a, var(--bg) 65%);
+  color: var(--text);
+  font-family: 'IBM Plex Mono', monospace;
+  padding: 25px 15px;
+}
+
+.terminal {
+  max-width: 850px;
+  margin: auto;
+}
+
+header, footer {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
+.brand {
+  color: var(--cyan);
+  font-weight: bold;
+}
+
+.status {
+  color: var(--green);
+}
+
+.hero {
+  padding: 55px 0 30px;
+}
+
+.eyebrow, .label {
+  color: var(--cyan);
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+
+h1, h2 {
+  font-family: 'Rajdhani', sans-serif;
+  letter-spacing: 2px;
+  margin: 0;
+}
+
+h1 {
+  font-size: clamp(45px, 9vw, 75px);
+  line-height: .9;
+}
+
+h1 span {
+  color: var(--cyan);
+}
+
+.hero > p:last-child {
+  max-width: 680px;
+  color: #9eb2c2;
+  font-size: 12px;
+  line-height: 1.8;
+  margin-top: 22px;
+}
+
+.dashboard {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid #1d3448;
+  padding: 22px;
+  margin-bottom: 12px;
+}
+
+#timer, .progress-number {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 36px;
+  font-weight: bold;
+}
+
+.track {
+  height: 3px;
+  background: #1a2a38;
+  margin-top: 10px;
+}
+
+.track div {
+  height: 100%;
+  width: 100%;
+  background: var(--cyan);
+  transition: width .3s;
+}
+
+#progress-bar {
+  width: 0%;
+}
+
+.mission-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+h2 {
+  font-size: 27px;
+}
+
+#step-tag {
+  color: var(--cyan);
+  font-size: 10px;
+}
+
+.clue-box {
+  background: #07101a;
+  border-left: 2px solid var(--cyan);
+  padding: 18px;
+}
+
+.clue-box p:last-child {
+  line-height: 1.8;
+  font-size: 14px;
+}
+
+.instruction {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.8;
+  margin: 20px 0;
+}
+
+label {
+  display: block;
+  color: var(--cyan);
+  font-size: 10px;
+  letter-spacing: 1px;
+  margin-bottom: 9px;
+}
+
+.input-row {
+  display: flex;
+  gap: 10px;
+}
+
+input {
+  flex: 1;
+  min-width: 0;
+  background: #050a10;
+  border: 1px solid #294255;
+  padding: 14px;
+  color: white;
+  font: 12px 'IBM Plex Mono', monospace;
+}
+
+input:focus {
+  outline: 1px solid var(--cyan);
+}
+
+button {
+  background: var(--cyan);
+  color: #061017;
+  border: none;
+  padding: 0 18px;
+  font: bold 11px 'IBM Plex Mono', monospace;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #a2f8fb;
+}
+
+#feedback {
+  min-height: 18px;
+  font-size: 11px;
+  color: var(--red);
+  margin-top: 10px;
+}
+
+#feedback.good {
+  color: var(--green);
+}
+
+.final {
+  border-color: #347a60;
+}
+
+.final h2 {
+  color: var(--green);
+}
+
+.final p {
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.final-code {
+  color: var(--green);
+  border: 1px solid #347a60;
+  padding: 15px;
+  margin-top: 20px;
+}
+
+.hidden {
+  display: none !important;
+}
+
+footer {
+  padding-top: 20px;
+}
+
+@media (max-width: 600px) {
+  .dashboard {
+    grid-template-columns: 1fr;
+  }
+
+  .input-row {
+    flex-direction: column;
+  }
+
+  button {
+    padding: 14px;
+  }
+}
