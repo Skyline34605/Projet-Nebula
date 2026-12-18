@@ -4,312 +4,141 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#07110d">
   <title>PROJET NÉBULA — Le dernier protocole</title>
   <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
 </head>
 <body>
-
-  <div class="scanlines" aria-hidden="true"></div>
-
-  <header class="topbar">
-    <div class="brand">
-      <span class="status-dot"></span>
-      NÉBULA // TERMINAL DE CONFINEMENT
-    </div>
-    <div class="top-right">
-      <span id="connection">CONNEXION INSTABLE</span>
-      <span id="clock">--:--:--</span>
-    </div>
-  </header>
-
-  <main class="shell">
-
-    <section class="intro panel" id="intro">
-      <p class="eyebrow">DOSSIER CLASSIFIÉ // ACCÈS TECHNICIEN</p>
-      <h1>PROJET <span>NÉBULA</span></h1>
+  <main class="terminal">
+    <header>
+      <div class="topline">NÉBULA // TERMINAL SÉCURISÉ</div>
+      <h1>PROJET NÉBULA</h1>
       <p class="subtitle">LE DERNIER PROTOCOLE</p>
+      <div class="status"><span class="dot"></span> SYSTÈME EN LIGNE</div>
+    </header>
 
-      <div class="alert">
-        <strong>ALERTE SYSTÈME</strong><br>
-        L’intelligence artificielle NÉBULA a perdu le contrôle du laboratoire.
-        Le protocole de sécurité est verrouillé.
-      </div>
-
-      <p>
-        Vous êtes le dernier technicien encore présent.
-        Retrouvez les quatre clés dispersées dans la maison et restaurez
-        le système avant la fin du compte à rebours.
-      </p>
-
-      <div class="mission-grid">
-        <div><small>OPÉRATEUR</small><b>1 TECHNICIEN</b></div>
-        <div><small>TEMPS DISPONIBLE</small><b>30 MINUTES</b></div>
-        <div><small>NIVEAU</small><b>DIFFICILE</b></div>
-      </div>
-
-      <button class="primary" id="startBtn">
-        INITIALISER LA MISSION
-      </button>
-
-      <p class="tiny">
-        Conseil : garde les yeux ouverts. Les indices sont cachés dans ton environnement.
-      </p>
+    <section id="intro" class="panel">
+      <h2>BIENVENUE, AGENT.</h2>
+      <p>Une anomalie a été détectée dans le laboratoire Nébula. Quatre données doivent être récupérées pour accéder au protocole final.</p>
+      <p>Des documents ont été dissimulés dans la maison. Trouve-les, déchiffre-les avec les outils du terminal et saisis chaque réponse ici.</p>
+      <p class="warning">ATTENTION : chaque indice optionnel utilisé retire 2 minutes au chronomètre.</p>
+      <button id="startButton">INITIALISER LA MISSION</button>
+      <button id="resumeButton" class="secondary hidden">REPRENDRE LA MISSION</button>
     </section>
 
-    <section class="game hidden" id="game">
-
-      <div class="dashboard">
-
-        <div class="panel timer-panel">
-          <small>TEMPS RESTANT</small>
-          <div class="timer" id="timer">30:00</div>
-          <div class="progress-track">
-            <div id="timeBar"></div>
-          </div>
+    <section id="game" class="hidden">
+      <div class="stats">
+        <div class="stat">
+          <span class="stat-label">TEMPS RESTANT</span>
+          <strong id="timer">30:00</strong>
         </div>
-
-        <div class="panel progress-panel">
-          <small>CLÉS RÉCUPÉRÉES</small>
-          <div class="key-count">
-            <span id="count">0</span>
-            <span class="muted">/ 4</span>
-          </div>
-          <div class="key-track" id="keyTrack">
-            <i></i><i></i><i></i><i></i>
-          </div>
+        <div class="stat">
+          <span class="stat-label">PROGRESSION</span>
+          <strong id="progress">0 / 4</strong>
         </div>
-
       </div>
 
-      <section class="panel mission-panel">
+      <div class="progress-track"><div id="progressBar"></div></div>
 
-        <div class="section-head">
-          <div>
-            <p class="eyebrow">MISSION EN COURS</p>
-            <h2 id="stageTitle">CLÉ 01 // SIGNAL BINAIRE</h2>
-          </div>
-          <span class="tag" id="stageTag">ÉTAPE 01/04</span>
-        </div>
+      <section class="panel">
+        <p id="stageNumber" class="eyebrow">DOSSIER 01</p>
+        <h2 id="stageTitle">SIGNAL INCONNU</h2>
+        <p id="stageDescription"></p>
 
-        <p id="stageText">
-          Un signal a été intercepté près du réfrigérateur.
-          Retrouve le document physique dissimulé à cet endroit.
-        </p>
+        <label for="answer">RÉPONSE DU DOCUMENT</label>
+        <input id="answer" type="text" autocomplete="off" placeholder="Saisir la réponse...">
+        <button id="validateButton">VALIDER LA RÉPONSE</button>
+        <p id="feedback" aria-live="polite"></p>
 
-        <label for="answer">ENTRER LA CLÉ DE SÉCURITÉ</label>
-
-        <div class="answer-row">
-          <input
-            id="answer"
-            autocomplete="off"
-            spellcheck="false"
-            placeholder="Saisir le code..."
-          >
-          <button class="primary" id="validateBtn">VALIDER</button>
-        </div>
-
-        <p class="feedback" id="feedback" role="status"></p>
-
-        <div class="hint-area">
-          <button class="text-btn" id="hintBtn">
-            AFFICHER UN INDICE
-          </button>
-          <p id="hint" class="hint hidden"></p>
-          <p class="penalty-note">
-            ATTENTION : chaque indice coûte 2 minutes.
-          </p>
-        </div>
-
+        <button id="hintButton" class="secondary">AFFICHER L'INDICE (-2 MIN)</button>
+        <p id="hintText" class="hint hidden"></p>
       </section>
 
-      <!-- OUTILS DE DÉCRYPTAGE -->
+      <section class="panel tools">
+        <h2>OUTILS DE DÉCRYPTAGE</h2>
+        <p class="small">Utilise ces tableaux pour analyser les documents trouvés dans la maison.</p>
 
-      <section class="panel tools-panel">
-        <p class="eyebrow">BASE DE DONNÉES // OUTILS DE CRYPTANALYSE</p>
-
-        <div class="tools-grid">
-
-          <!-- CÉSAR -->
-
-          <div class="tool">
-            <h3>01 // TABLE DE CÉSAR</h3>
-
-            <p>
-              Alphabet de référence avec un décalage de 3 lettres.
-              Pour décoder, retrouve la lettre d'origine en reculant de
-              3 positions.
-            </p>
-
-            <div class="reference-table">
-              <table>
-                <tr>
-                  <th>Chiffré</th>
-                  <td>A</td><td>B</td><td>C</td><td>D</td><td>E</td>
-                  <td>F</td><td>G</td><td>H</td><td>I</td><td>J</td>
-                  <td>K</td><td>L</td><td>M</td>
-                </tr>
-                <tr>
-                  <th>Original</th>
-                  <td>X</td><td>Y</td><td>Z</td><td>A</td><td>B</td>
-                  <td>C</td><td>D</td><td>E</td><td>F</td><td>G</td>
-                  <td>H</td><td>I</td><td>J</td>
-                </tr>
-                <tr>
-                  <th>Chiffré</th>
-                  <td>N</td><td>O</td><td>P</td><td>Q</td><td>R</td>
-                  <td>S</td><td>T</td><td>U</td><td>V</td><td>W</td>
-                  <td>X</td><td>Y</td><td>Z</td>
-                </tr>
-                <tr>
-                  <th>Original</th>
-                  <td>K</td><td>L</td><td>M</td><td>N</td><td>O</td>
-                  <td>P</td><td>Q</td><td>R</td><td>S</td><td>T</td>
-                  <td>U</td><td>V</td><td>W</td>
-                </tr>
-              </table>
-            </div>
+        <details>
+          <summary>TABLE DE CÉSAR — DÉCALAGE DE 3</summary>
+          <p class="small">Pour déchiffrer, remplace chaque lettre chiffrée par la lettre située trois places avant dans l'alphabet.</p>
+          <div class="table-wrap">
+            <table class="reference-table">
+              <tr><th>Chiffré</th><td>A</td><td>B</td><td>C</td><td>D</td><td>E</td><td>F</td><td>G</td><td>H</td><td>I</td><td>J</td><td>K</td><td>L</td><td>M</td></tr>
+              <tr><th>Original</th><td>X</td><td>Y</td><td>Z</td><td>A</td><td>B</td><td>C</td><td>D</td><td>E</td><td>F</td><td>G</td><td>H</td><td>I</td><td>J</td></tr>
+              <tr><th>Chiffré</th><td>N</td><td>O</td><td>P</td><td>Q</td><td>R</td><td>S</td><td>T</td><td>U</td><td>V</td><td>W</td><td>X</td><td>Y</td><td>Z</td></tr>
+              <tr><th>Original</th><td>K</td><td>L</td><td>M</td><td>N</td><td>O</td><td>P</td><td>Q</td><td>R</td><td>S</td><td>T</td><td>U</td><td>V</td><td>W</td></tr>
+            </table>
           </div>
+        </details>
 
-          <!-- MORSE -->
-
-          <div class="tool">
-            <h3>02 // TABLE MORSE</h3>
-
-            <p>
-              Chaque lettre correspond à une combinaison de points
-              et de traits. Les lettres sont séparées par des espaces.
-            </p>
-
-            <div class="reference-table">
-              <table>
-                <tr><th>A</th><td>.-</td><th>B</th><td>-...</td></tr>
-                <tr><th>C</th><td>-.-.</td><th>D</th><td>-..</td></tr>
-                <tr><th>E</th><td>.</td><th>F</th><td>..-.</td></tr>
-                <tr><th>G</th><td>--.</td><th>H</th><td>....</td></tr>
-                <tr><th>I</th><td>..</td><th>J</th><td>.---</td></tr>
-                <tr><th>K</th><td>-.-</td><th>L</th><td>.-..</td></tr>
-                <tr><th>M</th><td>--</td><th>N</th><td>-.</td></tr>
-                <tr><th>O</th><td>---</td><th>P</th><td>.--.</td></tr>
-                <tr><th>Q</th><td>--.-</td><th>R</th><td>.-.</td></tr>
-                <tr><th>S</th><td>...</td><th>T</th><td>-</td></tr>
-                <tr><th>U</th><td>..-</td><th>V</th><td>...-</td></tr>
-                <tr><th>W</th><td>.--</td><th>X</th><td>-..-</td></tr>
-                <tr><th>Y</th><td>-.--</td><th>Z</th><td>--..</td></tr>
-              </table>
-            </div>
+        <details>
+          <summary>TABLE MORSE</summary>
+          <div class="table-wrap">
+            <table class="reference-table">
+              <tr><th>A</th><td>.-</td><th>B</th><td>-...</td><th>C</th><td>-.-.</td></tr>
+              <tr><th>D</th><td>-..</td><th>E</th><td>.</td><th>F</th><td>..-.</td></tr>
+              <tr><th>G</th><td>--.</td><th>H</th><td>....</td><th>I</th><td>..</td></tr>
+              <tr><th>J</th><td>.---</td><th>K</th><td>-.-</td><th>L</th><td>.-..</td></tr>
+              <tr><th>M</th><td>--</td><th>N</th><td>-.</td><th>O</th><td>---</td></tr>
+              <tr><th>P</th><td>.--.</td><th>Q</th><td>--.-</td><th>R</th><td>.-.</td></tr>
+              <tr><th>S</th><td>...</td><th>T</th><td>-</td><th>U</th><td>..-</td></tr>
+              <tr><th>V</th><td>...-</td><th>W</th><td>.--</td><th>X</th><td>-..-</td></tr>
+              <tr><th>Y</th><td>-.--</td><th>Z</th><td>--..</td></tr>
+            </table>
           </div>
+        </details>
 
-          <!-- ASCII -->
-
-          <div class="tool">
-            <h3>03 // ASCII BINAIRE</h3>
-
-            <p>
-              Chaque caractère est représenté par 8 bits.
-              Repère chaque groupe dans le tableau pour retrouver sa lettre.
-            </p>
-
-            <div class="reference-table ascii-table">
-              <table>
-                <tr>
-                  <th>Lettre</th><th>Binaire</th>
-                  <th>Lettre</th><th>Binaire</th>
-                </tr>
-                <tr><td>A</td><td>01000001</td><td>N</td><td>01001110</td></tr>
-                <tr><td>B</td><td>01000010</td><td>O</td><td>01001111</td></tr>
-                <tr><td>C</td><td>01000011</td><td>P</td><td>01010000</td></tr>
-                <tr><td>D</td><td>01000100</td><td>Q</td><td>01010001</td></tr>
-                <tr><td>E</td><td>01000101</td><td>R</td><td>01010010</td></tr>
-                <tr><td>F</td><td>01000110</td><td>S</td><td>01010011</td></tr>
-                <tr><td>G</td><td>01000111</td><td>T</td><td>01010100</td></tr>
-                <tr><td>H</td><td>01001000</td><td>U</td><td>01010101</td></tr>
-                <tr><td>I</td><td>01001001</td><td>V</td><td>01010110</td></tr>
-                <tr><td>J</td><td>01001010</td><td>W</td><td>01010111</td></tr>
-                <tr><td>K</td><td>01001011</td><td>X</td><td>01011000</td></tr>
-                <tr><td>L</td><td>01001100</td><td>Y</td><td>01011001</td></tr>
-                <tr><td>M</td><td>01001101</td><td>Z</td><td>01011010</td></tr>
-              </table>
-            </div>
+        <details>
+          <summary>TABLE ASCII BINAIRE</summary>
+          <div class="table-wrap">
+            <table class="reference-table ascii-table">
+              <tr><th>Lettre</th><th>Binaire</th><th>Lettre</th><th>Binaire</th></tr>
+              <tr><td>A</td><td>01000001</td><td>N</td><td>01001110</td></tr>
+              <tr><td>B</td><td>01000010</td><td>O</td><td>01001111</td></tr>
+              <tr><td>C</td><td>01000011</td><td>P</td><td>01010000</td></tr>
+              <tr><td>D</td><td>01000100</td><td>Q</td><td>01010001</td></tr>
+              <tr><td>E</td><td>01000101</td><td>R</td><td>01010010</td></tr>
+              <tr><td>F</td><td>01000110</td><td>S</td><td>01010011</td></tr>
+              <tr><td>G</td><td>01000111</td><td>T</td><td>01010100</td></tr>
+              <tr><td>H</td><td>01001000</td><td>U</td><td>01010101</td></tr>
+              <tr><td>I</td><td>01001001</td><td>V</td><td>01010110</td></tr>
+              <tr><td>J</td><td>01001010</td><td>W</td><td>01010111</td></tr>
+              <tr><td>K</td><td>01001011</td><td>X</td><td>01011000</td></tr>
+              <tr><td>L</td><td>01001100</td><td>Y</td><td>01011001</td></tr>
+              <tr><td>M</td><td>01001101</td><td>Z</td><td>01011010</td></tr>
+            </table>
           </div>
+        </details>
 
-          <!-- TABLEAU PÉRIODIQUE -->
-
-          <div class="tool">
-            <h3>04 // TABLEAU PÉRIODIQUE</h3>
-
-            <p>
-              Les symboles chimiques représentent des éléments.
-              Leur numéro atomique peut servir de valeur numérique.
-            </p>
-
-            <div class="periodic">
-              <span>Ne<small>10</small></span>
-              <span>O<small>8</small></span>
-              <span>N<small>7</small></span>
-            </div>
-
-            <p>
-              Consulte les symboles et relève leur numéro atomique
-              dans l'ordre indiqué.
-            </p>
+        <details>
+          <summary>TABLEAU PÉRIODIQUE — EXTRAIT</summary>
+          <div class="elements">
+            <div class="element"><strong>10</strong><b>Ne</b><span>Néon</span></div>
+            <div class="element"><strong>8</strong><b>O</b><span>Oxygène</span></div>
+            <div class="element"><strong>7</strong><b>N</b><span>Azote</span></div>
           </div>
-
-        </div>
+          <p class="small">Le nombre en haut de chaque case est le numéro atomique.</p>
+        </details>
       </section>
 
-      <button class="reset-btn" id="resetBtn">
-        RÉINITIALISER LA MISSION
-      </button>
-
+      <button id="quitButton" class="text-button">ABANDONNER ET RÉINITIALISER</button>
     </section>
 
-    <!-- VICTOIRE -->
-
-    <section class="panel ending hidden" id="ending">
-      <p class="eyebrow">PROTOCOLE RESTAURÉ</p>
-      <h1>MISSION <span>ACCOMPLIE</span></h1>
-
-      <div class="success-mark">ACCESS GRANTED</div>
-
-      <p>
-        Les quatre clés ont été authentifiées.
-        NÉBULA est désormais neutralisée et le laboratoire est sécurisé.
-      </p>
-
-      <p class="final-clue">
-        DERNIÈRE INSTRUCTION :<br>
-        <strong>La récompense se trouve dans le placard à vêtements.</strong>
-      </p>
-
-      <button class="secondary" id="replayBtn">
-        RECOMMENCER
-      </button>
+    <section id="victory" class="panel hidden">
+      <p class="eyebrow">PROTOCOLE DÉVERROUILLÉ</p>
+      <h2>MISSION ACCOMPLIE</h2>
+      <p>Les quatre données ont été récupérées. Le dernier protocole est accessible.</p>
+      <p class="final-message">LA RÉCOMPENSE SE TROUVE DANS LE PLACARD À VÊTEMENTS.</p>
+      <button id="replayButton">RECOMMENCER</button>
     </section>
 
-    <!-- ÉCHEC -->
-
-    <section class="panel ending hidden" id="timeout">
-      <p class="eyebrow">ÉCHEC DE CONFINEMENT</p>
-      <h1>TEMPS <span>ÉCOULÉ</span></h1>
-
-      <p>
-        Le compte à rebours est arrivé à zéro.
-        Le protocole n'a pas été restauré à temps.
-      </p>
-
-      <button class="primary" id="retryBtn">
-        RELANCER LA MISSION
-      </button>
+    <section id="failure" class="panel hidden">
+      <h2>CONNEXION INTERROMPUE</h2>
+      <p>Le temps est écoulé. Le protocole est verrouillé.</p>
+      <button id="retryButton">RECOMMENCER LA MISSION</button>
     </section>
 
-    <footer>
-      NEBULA SYSTEMS // TERMINAL LOCAL // VERSION 1.0
-    </footer>
-
+    <footer>PROJET NÉBULA // ACCÈS RESTREINT // V 1.0</footer>
   </main>
-
-  <script src="script.js"></script>
-
 </body>
 </html>
