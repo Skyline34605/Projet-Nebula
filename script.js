@@ -8,24 +8,24 @@ const stages = [
   {
     title: "SIGNAL BINAIRE",
     description: "Un premier document a été dissimulé dans un endroit où l'on conserve les aliments au frais. Retrouve le document et utilise le bonne outil pour le décrypter.",
-    answer: "RAT",
-    hint: "Cherche dans le réfrigérateur(mais lequel :) )."
+    answer: "LUNE",
+    hint: "Cherche dans le réfrigérateur, mais lequel?."
   },
   {
     title: "MESSAGE DÉCALÉ",
-    description: "Un nouveau document attend dans la bibliothèque. Utilise la table de César avec un décalage de 3 pour retrouver le mot.",
+    description: "Un nouveau document attend dans la bibliothèque. Retrouve le document et utilise le bonne outil pour le décrypter.",
     answer: "CODE",
     hint: "Le papier est caché dans un livre de la bibliothèque."
   },
   {
     title: "TRANSMISSION MORSE",
-    description: "Une transmission a été dissimulée derrière une surface réfléchissante. Retrouve le document et décode le message avec la table Morse.",
+    description: "Une transmission a été dissimulée derrière une surface réfléchissante. Retrouve le document et utilise le bonne outil pour le décrypter.",
     answer: "HORA",
     hint: "Regarde derrière un miroir."
   },
   {
     title: "IDENTIFICATION CHIMIQUE",
-    description: "Le dernier document se trouve près d'une source de lumière. Utilise les numéros atomiques du tableau périodique pour trouver la combinaison.",
+    description: "Le dernier document se trouve près d'une source de lumière. Retrouve le document et utilise le bonne outil pour le décrypter.",
     answer: "1087",
     hint: "Cherche près d'une lampe. Utilise les numéros atomiques de Ne, O et N."
   }
