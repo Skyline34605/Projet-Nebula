@@ -1,6 +1,123 @@
-(()=>{const S=[
-{t:"ZONE 01 // SECTEUR FROID",d:"Trouve la note dissimulée près du réfrigérateur. Le message utilise des groupes de huit bits. Consulte le manuel ASCII et déchiffre-le toi-même.",c:"01001100 01010101 01001110 01000101",a:"LUNE",h:["Un groupe contient huit chiffres binaires.","La table ASCII associe chaque octet à un caractère.","Repère les quatre groupes dans la colonne BINAIRE."],n:"Va à la bibliothèque : la prochaine note est cachée à l’intérieur d’un livre."},
-{t:"ZONE 02 // ARCHIVES",d:"Dans un livre, trouve le message codé. Il utilise un alphabet à rotation. Le manuel indique une rotation de trois lettres ; détermine comment revenir au texte clair.",c:"FRGH",a:"CODE",h:["Ce chiffrement porte le nom d'un dirigeant romain.","Compare les deux lignes du tableau de César.","Pour déchiffrer, recule de trois lettres dans l’alphabet."],n:"Cherche derrière un miroir : tu y trouveras une transmission en points et en traits."},
-{t:"ZONE 03 // RÉFLEXION",d:"Une note est cachée derrière un miroir. Elle utilise l’alphabet Morse. Sépare les groupes et retrouve chaque lettre dans le manuel.",c:".... --- .-. .-",a:"HORA",h:["Chaque groupe de points et de traits représente une lettre.","Décode les groupes un par un, dans l’ordre.","Le premier groupe est .... ; retrouve sa lettre dans le tableau."],n:"La dernière note est cachée près d’une lampe. Elle utilise des symboles chimiques."},
-{t:"ZONE 04 // SPECTRE LUMINEUX",d:"Près d’une lampe, retrouve la dernière note. Les groupes sont des symboles chimiques. Le code est formé des numéros atomiques, dans le même ordre.",c:"Ne — O — N",a:"1087",h:["Ce ne sont pas des lettres formant un mot : ce sont des éléments.","Cherche les numéros atomiques dans le tableau périodique.","Relève les numéros de Ne, puis O, puis N, sans espace."],n:"Toutes les clés sont authentifiées."}
-];const $=x=>document.getElementById(x);let i=0,time=1800,interval=null,h=0;function show(){let s=S[i];$("title").textContent=s.t;$("description").textContent=s.d;$("cipher").textContent=s.c;$("answer").value="";$("feedback").textContent="";$("hinttext").classList.add("hidden");$("hinttext").textContent="";$("hint").textContent="DEMANDER UN INDICE (−1 MIN)";$("next").classList.add("hidden");h=0;$("count").textContent=i;$("keys").textContent="■".repeat(i)+"□".repeat(4-i)}function timer(){let m=Math.floor(time/60),s=time%60;$("timer").textContent=String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");$("timebar").style.width=(time/1800*100)+"%"}function endLose(){clearInterval(interval);interval=null;$("game").classList.add("hidden");$("lose").classList.remove("hidden");localStorage.removeItem("nebula2")}function save(){localStorage.setItem("nebula2",JSON.stringify({i,time}))}function begin(){ $("intro").classList.add("hidden");$("win").classList.add("hidden");$("lose").classList.add("hidden");$("game").classList.remove("hidden");show();timer();if(!interval)interval=setInterval(()=>{time--;timer();save();if(time<=0)endLose()},1000);save()}function validate(){if($("answer").value.trim().toUpperCase().replace(/\\s/g,"")!==S[i].a){$("feedback").textContent="CODE REFUSÉ. Le décryptage est incorrect.";return}$("feedback").textContent="CLÉ ACCEPTÉE."; $("feedback").style.color="var(--g)";$("next").textContent=S[i].n;$("next").classList.remove("hidden");i++;save();if(i===4){clearInterval(interval);interval=null;$("game").classList.add("hidden");$("win").classList.remove("hidden");localStorage.removeItem("nebula2")}else setTimeout(show,1400)}function reset(){clearInterval(interval);interval=null;i=0;time=1800;localStorage.removeItem("nebula2");["game","win","lose"].forEach(x=>$(x).classList.add("hidden"));$("intro").classList.remove("hidden");timer()}$("start").onclick=begin;$("validate").onclick=validate;$("answer").onkeydown=e=>{if(e.key==="Enter")validate()};$("hint").onclick=()=>{if(h===0)time=Math.max(0,time-60);if(time===0){endLose();return}let s=S[i];if(h<s.h.length){$("hinttext").textContent="INDICE "+(h+1)+"/"+s.h.length+" : "+s.h[h++];$("hinttext").classList.remove("hidden");$("hint").textContent=h<s.h.length?"INDICE SUIVANT":"MASQUER LES INDICES";timer();save()}else{h=0;$("hinttext").classList.add("hidden");$("hint").textContent="DEMANDER UN INDICE (−1 MIN)"}};$("reset").onclick=()=>{if(confirm("Effacer la progression et recommencer ?"))reset()};$("replay").onclick=reset;$("retry").onclick=reset;$("clock").textContent=new Date().toLocaleTimeString("fr-FR");setInterval(()=>$("clock").textContent=new Date().toLocaleTimeString("fr-FR"),1000);try{let old=JSON.parse(localStorage.getItem("nebula2")||"null");if(old&&old.i>=0&&old.i<4&&old.time>0){let b=document.createElement("button");b.textContent="REPRENDRE LA SESSION";b.onclick=()=>{i=old.i;time=old.time;begin()};$("intro").appendChild(b)}}catch{}timer()})();
+
+const stages = [
+  {
+    title: "Point de recherche 01",
+    clue: "Le froid conserve bien plus que les aliments. Cherche là où la température reste basse.",
+    password: "LUNE"
+  },
+  {
+    title: "Point de recherche 02",
+    clue: "Les archives du laboratoire sont silencieuses. Un ancien savoir attend entre deux pages.",
+    password: "CODE"
+  },
+  {
+    title: "Point de recherche 03",
+    clue: "Ton reflet connaît peut-être la vérité. Regarde derrière lui.",
+    password: "HORA"
+  },
+  {
+    title: "Point de recherche 04",
+    clue: "La lumière révèle ce que l'obscurité dissimule. Examine sa source.",
+    password: "1087"
+  }
+];
+
+let current = 0;
+let remaining = 30 * 60;
+
+const timerEl = document.getElementById("timer");
+const timerBar = document.getElementById("timer-bar");
+const completedEl = document.getElementById("completed");
+const progressBar = document.getElementById("progress-bar");
+const titleEl = document.getElementById("step-title");
+const clueEl = document.getElementById("clue");
+const tagEl = document.getElementById("step-tag");
+const answerEl = document.getElementById("answer");
+const feedbackEl = document.getElementById("feedback");
+const form = document.getElementById("answer-form");
+
+function renderStage() {
+  const stage = stages[current];
+
+  titleEl.textContent = stage.title;
+  clueEl.textContent = stage.clue;
+  tagEl.textContent = `ÉTAPE 0${current + 1} / 04`;
+
+  completedEl.textContent = current;
+  progressBar.style.width =
+    `${(current / stages.length) * 100}%`;
+
+  answerEl.value = "";
+  answerEl.focus();
+
+  feedbackEl.textContent = "";
+  feedbackEl.className = "";
+}
+
+function updateTimer() {
+  const mins = Math.floor(remaining / 60);
+  const secs = remaining % 60;
+
+  timerEl.textContent =
+    `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+
+  timerBar.style.width = `${remaining / 1800 * 100}%`;
+
+  if (remaining <= 0) {
+    clearInterval(timerInterval);
+    timerEl.textContent = "00:00";
+
+    feedbackEl.textContent =
+      "TEMPS ÉCOULÉ — Le protocole est arrivé à expiration.";
+
+    answerEl.disabled = true;
+    form.querySelector("button").disabled = true;
+  }
+}
+
+form.addEventListener("submit", (event) => {
+  event.preventDefault();
+
+  if (remaining <= 0 || current >= stages.length) return;
+
+  const entered = answerEl.value.trim().toUpperCase();
+
+  if (entered === stages[current].password) {
+    current++;
+
+    completedEl.textContent = current;
+    progressBar.style.width =
+      `${(current / stages.length) * 100}%`;
+
+    if (current === stages.length) {
+      clearInterval(timerInterval);
+
+      document.getElementById("mission")
+        .classList.add("hidden");
+
+      document.getElementById("final-panel")
+        .classList.remove("hidden");
+
+    } else {
+      renderStage();
+      feedbackEl.textContent =
+        "IDENTIFIANT ACCEPTÉ — Nouvelle directive déverrouillée.";
+      feedbackEl.className = "good";
+    }
+
+  } else {
+    feedbackEl.textContent =
+      "ACCÈS REFUSÉ — Vérifie ton déchiffrage et réessaie.";
+
+    feedbackEl.className = "";
+    answerEl.select();
+  }
+});
+
+renderStage();
+updateTimer();
+
+const timerInterval = setInterval(() => {
+  if (remaining > 0) remaining--;
+  updateTimer();
+}, 1000);
