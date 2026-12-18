@@ -1,113 +1,16 @@
 <!doctype html>
-<html lang="fr">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#07110d">
-  <title>PROJET NÉBULA — Le dernier protocole</title>
-  <link rel="stylesheet" href="style.css">
-</head>
-<body>
-  <div class="scanlines" aria-hidden="true"></div>
-  <header class="topbar">
-    <div class="brand"><span class="status-dot"></span> NÉBULA // TERMINAL DE CONFINEMENT</div>
-    <div class="top-right"><span id="connection">CONNEXION INSTABLE</span><span id="clock">--:--:--</span></div>
-  </header>
-
-  <main class="shell">
-    <section class="intro panel" id="intro">
-      <p class="eyebrow">DOSSIER CLASSIFIÉ // ACCÈS TECHNICIEN</p>
-      <h1>PROJET <span>NÉBULA</span></h1>
-      <p class="subtitle">LE DERNIER PROTOCOLE</p>
-      <div class="alert"><strong>ALERTE SYSTÈME</strong><br>L’intelligence artificielle NÉBULA a perdu le contrôle du laboratoire. Le protocole de sécurité est verrouillé.</div>
-      <p>Vous êtes le dernier technicien encore présent. Retrouvez les quatre clés dispersées dans la maison et restaurez le système avant la fin du compte à rebours.</p>
-      <div class="mission-grid">
-        <div><small>OPÉRATEUR</small><b>1 TECHNICIEN</b></div>
-        <div><small>TEMPS DISPONIBLE</small><b>30 MINUTES</b></div>
-        <div><small>NIVEAU</small><b>DIFFICILE</b></div>
-      </div>
-      <button class="primary" id="startBtn">INITIALISER LA MISSION</button>
-      <p class="tiny">Conseil : garde les yeux ouverts. Les indices sont cachés dans ton environnement.</p>
-    </section>
-
-    <section class="game hidden" id="game">
-      <div class="dashboard">
-        <div class="panel timer-panel">
-          <small>TEMPS RESTANT</small>
-          <div class="timer" id="timer">30:00</div>
-          <div class="progress-track"><div id="timeBar"></div></div>
-        </div>
-        <div class="panel progress-panel">
-          <small>CLÉS RÉCUPÉRÉES</small>
-          <div class="key-count"><span id="count">0</span><span class="muted">/ 4</span></div>
-          <div class="key-track" id="keyTrack"><i></i><i></i><i></i><i></i></div>
-        </div>
-      </div>
-
-      <section class="panel mission-panel">
-        <div class="section-head"><div><p class="eyebrow">MISSION EN COURS</p><h2 id="stageTitle">CLÉ 01 // SIGNAL BINAIRE</h2></div><span class="tag" id="stageTag">ÉTAPE 01/04</span></div>
-        <p id="stageText">Un signal a été intercepté près du réfrigérateur. Déchiffre le message pour obtenir la première clé.</p>
-        <div class="terminal">
-          <div class="terminal-head"><span>INCOMING_TRANSMISSION.log</span><span>● ● ●</span></div>
-          <pre id="cipher">01001100 01010101 01001110 01000101</pre>
-        </div>
-        <label for="answer">ENTRER LA CLÉ DE SÉCURITÉ</label>
-        <div class="answer-row"><input id="answer" autocomplete="off" spellcheck="false" placeholder="Saisir le code..."><button class="primary" id="validateBtn">VALIDER</button></div>
-        <p class="feedback" id="feedback" role="status"></p>
-        <div class="hint-area">
-          <button class="text-btn" id="hintBtn">AFFICHER UN INDICE</button>
-          <p id="hint" class="hint hidden"></p>
-        </div>
-      </section>
-
-      <section class="panel tools-panel">
-        <p class="eyebrow">OUTILS DE DÉCRYPTAGE</p>
-        <div class="tools-grid">
-          <div class="tool">
-            <h3>ROT / CÉSAR</h3>
-            <p>Décale chaque lettre pour tester un alphabet chiffré.</p>
-            <div class="tool-row"><input id="caesarInput" placeholder="Texte"><input id="caesarShift" type="number" value="3" min="-25" max="25" aria-label="Décalage"><button class="secondary" id="caesarBtn">DÉCODER</button></div>
-            <output id="caesarOutput"></output>
-          </div>
-          <div class="tool">
-            <h3>MORSE</h3>
-            <p>Décode les points et les traits séparés par des espaces.</p>
-            <div class="tool-row"><input id="morseInput" placeholder=".... --- .- .-. .-"><button class="secondary" id="morseBtn">DÉCODER</button></div>
-            <output id="morseOutput"></output>
-          </div>
-          <div class="tool">
-            <h3>BINAIRE ASCII</h3>
-            <p>Convertit des groupes de 8 bits en texte.</p>
-            <div class="tool-row"><input id="binaryInput" placeholder="01000001 01000010"><button class="secondary" id="binaryBtn">DÉCODER</button></div>
-            <output id="binaryOutput"></output>
-          </div>
-          <div class="tool">
-            <h3>TABLEAU PÉRIODIQUE</h3>
-            <p>Quelques numéros atomiques utiles : Ne = 10, O = 8, N = 7.</p>
-            <div class="periodic"><span>Ne<small>10</small></span><span>O<small>8</small></span><span>N<small>7</small></span></div>
-          </div>
-        </div>
-      </section>
-      <button class="reset-btn" id="resetBtn">RÉINITIALISER LA MISSION</button>
-    </section>
-
-    <section class="panel ending hidden" id="ending">
-      <p class="eyebrow">PROTOCOLE RESTAURÉ</p>
-      <h1>MISSION <span>ACCOMPLIE</span></h1>
-      <div class="success-mark">ACCESS GRANTED</div>
-      <p>Les quatre clés ont été authentifiées. NÉBULA est désormais neutralisée et le laboratoire est sécurisé.</p>
-      <p class="final-clue">DERNIÈRE INSTRUCTION :<br><strong>La récompense se trouve dans le placard à vêtements.</strong></p>
-      <button class="secondary" id="replayBtn">RECOMMENCER</button>
-    </section>
-
-    <section class="panel ending hidden" id="timeout">
-      <p class="eyebrow">ÉCHEC DE CONFINEMENT</p>
-      <h1>TEMPS <span>ÉCOULÉ</span></h1>
-      <p>Le compte à rebours est arrivé à zéro. Le protocole n’a pas été restauré à temps.</p>
-      <button class="primary" id="retryBtn">RELANCER LA MISSION</button>
-    </section>
-    <footer>NEBULA SYSTEMS // TERMINAL LOCAL // VERSION 1.0</footer>
-  </main>
-  <script src="script.js"></script>
-</body>
-</html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PROJET NÉBULA — Terminal</title><link rel="stylesheet" href="style.css"></head>
+<body><header>NÉBULA // TERMINAL DE CONFINEMENT <span id="clock"></span></header><main>
+<section id="intro" class="panel"><p class="eyebrow">DOSSIER CLASSIFIÉ</p><h1>PROJET <em>NÉBULA</em></h1><h2>LE DERNIER PROTOCOLE</h2><div class="alert">ALERTE : l’IA NÉBULA a verrouillé le laboratoire. Quatre clés physiques sont cachées dans la maison.</div><p>Tu es le dernier technicien. Explore la maison, trouve les messages cachés, déchiffre-les à l’aide des manuels de référence et saisis les réponses. Commence près du réfrigérateur.</p><p><b>1 joueur · 30 minutes · difficulté élevée</b></p><button id="start">LANCER LA MISSION</button></section>
+<section id="game" class="hidden">
+<div class="stats"><div class="panel"><small>TEMPS RESTANT</small><strong id="timer">30:00</strong><div class="bar"><i id="timebar"></i></div></div><div class="panel"><small>CLÉS TROUVÉES</small><strong><span id="count">0</span>/4</strong><div id="keys">□□□□</div></div></div>
+<section class="panel"><p class="eyebrow">RECHERCHE ACTIVE</p><h2 id="title"></h2><p id="description"></p><div class="terminal"><small>MESSAGE RÉCUPÉRÉ // LECTURE SEULE</small><pre id="cipher"></pre></div><label for="answer">MOT DE PASSE DÉCHIFFRÉ</label><div class="answer"><input id="answer" placeholder="Saisir le résultat"><button id="validate">AUTHENTIFIER</button></div><p id="feedback"></p><button class="link" id="hint">DEMANDER UN INDICE (−1 MIN)</button><p id="hinttext" class="hint hidden"></p><p id="next" class="next hidden"></p></section>
+<section class="panel"><p class="eyebrow">BASE DE CONNAISSANCES</p><h2>MANUELS DE DÉCRYPTAGE</h2><p>Ces documents donnent des correspondances et des règles. Aucun convertisseur automatique : effectue toi-même le décryptage.</p>
+<details open><summary>01 — TABLE ASCII (MAJUSCULES)</summary><p>Chaque caractère correspond à un octet de 8 bits. Repère la séquence binaire exacte.</p><div class="scroll"><table><tr><th>LETTRE</th><th>DÉCIMAL</th><th>BINAIRE</th></tr><tr><td>A</td><td>65</td><td><code>01000001</code></td></tr><tr><td>B</td><td>66</td><td><code>01000010</code></td></tr><tr><td>C</td><td>67</td><td><code>01000011</code></td></tr><tr><td>D</td><td>68</td><td><code>01000100</code></td></tr><tr><td>E</td><td>69</td><td><code>01000101</code></td></tr><tr><td>F</td><td>70</td><td><code>01000110</code></td></tr><tr><td>G</td><td>71</td><td><code>01000111</code></td></tr><tr><td>H</td><td>72</td><td><code>01001000</code></td></tr><tr><td>I</td><td>73</td><td><code>01001001</code></td></tr><tr><td>J</td><td>74</td><td><code>01001010</code></td></tr><tr><td>K</td><td>75</td><td><code>01001011</code></td></tr><tr><td>L</td><td>76</td><td><code>01001100</code></td></tr><tr><td>M</td><td>77</td><td><code>01001101</code></td></tr><tr><td>N</td><td>78</td><td><code>01001110</code></td></tr><tr><td>O</td><td>79</td><td><code>01001111</code></td></tr><tr><td>P</td><td>80</td><td><code>01010000</code></td></tr><tr><td>Q</td><td>81</td><td><code>01010001</code></td></tr><tr><td>R</td><td>82</td><td><code>01010010</code></td></tr><tr><td>S</td><td>83</td><td><code>01010011</code></td></tr><tr><td>T</td><td>84</td><td><code>01010100</code></td></tr><tr><td>U</td><td>85</td><td><code>01010101</code></td></tr><tr><td>V</td><td>86</td><td><code>01010110</code></td></tr><tr><td>W</td><td>87</td><td><code>01010111</code></td></tr><tr><td>X</td><td>88</td><td><code>01011000</code></td></tr><tr><td>Y</td><td>89</td><td><code>01011001</code></td></tr><tr><td>Z</td><td>90</td><td><code>01011010</code></td></tr></table></div></details>
+<details><summary>02 — ALPHABET DE CÉSAR</summary><p>Un chiffrement de César remplace chaque lettre par une autre située à une distance fixe. Pour déchiffrer, recule du même nombre de positions. Le tableau montre une rotation de trois positions.</p><div class="mono">CLAIR :   ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>CHIFFRÉ : DEFGHIJKLMNOPQRSTUVWXYZABC</div><p>Après A, on revient à Z. Déduis le sens du décalage grâce au message.</p></details>
+<details><summary>03 — ALPHABET MORSE</summary><div class="morse">A .- &nbsp; B -... &nbsp; C -.-. &nbsp; D -.. &nbsp; E .<br>F ..-. &nbsp; G --. &nbsp; H .... &nbsp; I .. &nbsp; J .---<br>K -.- &nbsp; L .-.. &nbsp; M -- &nbsp; N -. &nbsp; O ---<br>P .--. &nbsp; Q --.- &nbsp; R .-. &nbsp; S ... &nbsp; T -<br>U ..- &nbsp; V ...- &nbsp; W .-- &nbsp; X -..- &nbsp; Y -.-- &nbsp; Z --..</div><p>Chaque groupe séparé par un espace correspond à une lettre.</p></details>
+<details><summary>04 — EXTRAIT DU TABLEAU PÉRIODIQUE</summary><p>Le numéro atomique est le nombre associé à chaque élément. Lis les numéros dans l’ordre des symboles.</p><div class="elements">H 1　 C 6　 N 7　 O 8　 F 9<br>Ne 10　 Na 11　 Mg 12　 Al 13　 Si 14</div></details>
+</section><button class="link" id="reset">RÉINITIALISER LA MISSION</button></section>
+<section id="win" class="panel hidden"><p class="eyebrow">PROTOCOLE RESTAURÉ</p><h1>MISSION <em>ACCOMPLIE</em></h1><p>Les quatre clés ont été authentifiées. NÉBULA est neutralisée.</p><h2>DERNIÈRE DIRECTIVE</h2><p>La récompense se trouve dans le placard à vêtements.</p><button id="replay">RECOMMENCER</button></section>
+<section id="lose" class="panel hidden"><h1>TEMPS <em>ÉCOULÉ</em></h1><p>Le protocole n’a pas été restauré à temps.</p><button id="retry">RÉESSAYER</button></section>
+<footer>NEBULA SYSTEMS // BUILD 2.0</footer></main><script src="script.js"></script></body></html>
