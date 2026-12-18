@@ -1,346 +1,372 @@
 
-(() => {
+:root {
+  --bg: #050b08;
+  --panel: #0a1510;
+  --green: #39ff88;
+  --green-dim: #1b9b55;
+  --text: #c5e8d2;
+  --muted: #72917d;
+  --red: #ff5c5c;
+  --border: #1b5033;
+}
 
-  // ÉTAPES DE LA MISSION
+* {
+  box-sizing: border-box;
+}
 
-  const stages = [
-    {
-      title: "CLÉ 01 // SIGNAL BINAIRE",
-      text: "Un signal a été intercepté près du réfrigérateur. Retrouve le document physique dissimulé à cet endroit.",
-      hint: "Le document contient un message composé de groupes de 8 chiffres. Utilise le tableau ASCII binaire.",
-      answer: "LUNE"
-    },
-    {
-      title: "CLÉ 02 // ALPHABET DÉCALÉ",
-      text: "Une note mystérieuse attend dans les archives de la bibliothèque. Cherche à l'intérieur d'un livre.",
-      hint: "Le message utilise un chiffrement de César. Le texte a été décalé de trois lettres vers l'avant. Recule chaque lettre de trois positions.",
-      answer: "CODE"
-    },
-    {
-      title: "CLÉ 03 // TRANSMISSION MORSE",
-      text: "Une transmission a été dissimulée près de ton reflet. Cherche derrière le miroir.",
-      hint: "Le document utilise des points et des traits. Utilise le tableau Morse pour retrouver le message.",
-      answer: "HORA"
-    },
-    {
-      title: "CLÉ 04 // SIGNATURE CHIMIQUE",
-      text: "Une dernière séquence attend près d'une source de lumière. Examine la lampe.",
-      hint: "Les symboles correspondent à des éléments chimiques. Utilise leurs numéros atomiques dans l'ordre indiqué.",
-      answer: "1087"
-    }
-  ];
+body {
+  margin: 0;
+  padding: 28px 14px;
+  background:
+    linear-gradient(rgba(5, 11, 8, 0.94), rgba(5, 11, 8, 0.97)),
+    repeating-linear-gradient(0deg, #102018 0 1px, transparent 1px 3px);
+  color: var(--text);
+  font-family: "Courier New", monospace;
+  min-height: 100vh;
+}
 
-  const $ = id => document.getElementById(id);
+.terminal {
+  width: 100%;
+  max-width: 850px;
+  margin: 0 auto;
+}
 
-  let stage = 0;
-  let remaining = 1800;
-  let timerId = null;
-  let started = false;
-  let hintShown = false;
-  let hintUsed = [];
+header {
+  text-align: center;
+  padding: 25px 10px 30px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 25px;
+}
 
-  const intro = $("intro");
-  const game = $("game");
-  const ending = $("ending");
-  const timeout = $("timeout");
+.topline,
+.eyebrow,
+.stat-label {
+  color: var(--green-dim);
+  font-size: 12px;
+  letter-spacing: 3px;
+}
 
-  // CHARGEMENT DE LA SAUVEGARDE
+h1 {
+  color: var(--green);
+  font-size: clamp(30px, 7vw, 52px);
+  letter-spacing: 5px;
+  margin: 17px 0 5px;
+  text-shadow: 0 0 15px rgba(57, 255, 136, 0.25);
+}
 
-  const saved = (() => {
-    try {
-      return JSON.parse(localStorage.getItem("nebula-save") || "null");
-    } catch {
-      return null;
-    }
-  })();
+.subtitle {
+  letter-spacing: 5px;
+  color: var(--muted);
+  font-size: 13px;
+}
 
-  // HORLOGE
+.status {
+  color: var(--green);
+  font-size: 11px;
+  margin-top: 20px;
+  letter-spacing: 2px;
+}
 
-  function updateClock() {
-    $("clock").textContent = new Date().toLocaleTimeString(
-      "fr-FR",
-      { hour12: false }
-    );
+.dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  background: var(--green);
+  border-radius: 50%;
+  margin-right: 7px;
+  box-shadow: 0 0 8px var(--green);
+}
+
+.panel {
+  background: rgba(10, 21, 16, 0.94);
+  border: 1px solid var(--border);
+  padding: 25px;
+  margin-bottom: 20px;
+  box-shadow: 0 0 22px rgba(0, 0, 0, 0.25);
+}
+
+h2 {
+  color: var(--green);
+  font-size: 19px;
+  letter-spacing: 2px;
+  margin-top: 0;
+}
+
+p {
+  line-height: 1.7;
+  font-size: 14px;
+}
+
+.warning {
+  color: #e4c66b;
+  border-left: 2px solid #e4c66b;
+  padding-left: 12px;
+  margin: 22px 0;
+}
+
+button {
+  display: block;
+  width: 100%;
+  padding: 14px 16px;
+  margin-top: 15px;
+  border: 1px solid var(--green);
+  background: rgba(57, 255, 136, 0.08);
+  color: var(--green);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: bold;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+button:hover {
+  background: var(--green);
+  color: #041008;
+}
+
+button.secondary {
+  border-color: var(--green-dim);
+  color: var(--text);
+  background: transparent;
+}
+
+button.secondary:hover {
+  background: rgba(57, 255, 136, 0.12);
+  color: var(--green);
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 15px;
+}
+
+.stat {
+  border: 1px solid var(--border);
+  background: var(--panel);
+  padding: 15px;
+}
+
+.stat-label {
+  display: block;
+  font-size: 10px;
+  letter-spacing: 2px;
+  margin-bottom: 8px;
+}
+
+.stat strong {
+  color: var(--green);
+  font-size: 25px;
+}
+
+#timer.danger {
+  color: var(--red);
+}
+
+.progress-track {
+  height: 6px;
+  background: #14251b;
+  margin-bottom: 20px;
+}
+
+#progressBar {
+  height: 100%;
+  width: 0%;
+  background: var(--green);
+  transition: width 0.3s;
+}
+
+label {
+  display: block;
+  color: var(--green-dim);
+  font-size: 11px;
+  letter-spacing: 2px;
+  margin-top: 20px;
+  margin-bottom: 9px;
+}
+
+input {
+  width: 100%;
+  padding: 14px;
+  background: #030805;
+  border: 1px solid var(--border);
+  color: var(--green);
+  font-family: inherit;
+  font-size: 16px;
+  outline: none;
+}
+
+input:focus {
+  border-color: var(--green);
+  box-shadow: 0 0 8px rgba(57, 255, 136, 0.15);
+}
+
+#feedback {
+  min-height: 20px;
+  font-size: 13px;
+}
+
+#feedback.success {
+  color: var(--green);
+}
+
+#feedback.error {
+  color: var(--red);
+}
+
+.hint {
+  padding: 12px;
+  border-left: 2px solid #e4c66b;
+  background: rgba(228, 198, 107, 0.06);
+  color: #e4c66b;
+}
+
+.tools details {
+  border-top: 1px solid var(--border);
+  padding: 14px 0;
+}
+
+.tools summary {
+  color: var(--green);
+  cursor: pointer;
+  font-size: 13px;
+  letter-spacing: 1px;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  margin-top: 14px;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 12px;
+  text-align: center;
+}
+
+td,
+th {
+  border: 1px solid var(--border);
+  padding: 7px;
+  min-width: 28px;
+}
+
+th {
+  color: var(--green);
+  background: rgba(57, 255, 136, 0.06);
+}
+
+.ascii-table td:nth-child(2),
+.ascii-table td:nth-child(4) {
+  color: var(--green);
+}
+
+.small {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.elements {
+  display: flex;
+  gap: 10px;
+  margin-top: 15px;
+}
+
+.element {
+  border: 1px solid var(--green-dim);
+  width: 90px;
+  min-height: 95px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.element strong {
+  align-self: flex-start;
+  font-size: 10px;
+  color: var(--green-dim);
+}
+
+.element b {
+  color: var(--green);
+  font-size: 25px;
+}
+
+.element span {
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.text-button {
+  border: none;
+  color: var(--muted);
+  background: transparent;
+  font-size: 11px;
+}
+
+.text-button:hover {
+  background: transparent;
+  color: var(--red);
+}
+
+.final-message {
+  color: var(--green);
+  border: 1px dashed var(--green-dim);
+  padding: 18px;
+  text-align: center;
+  font-weight: bold;
+}
+
+footer {
+  color: #466653;
+  text-align: center;
+  font-size: 10px;
+  letter-spacing: 2px;
+  padding: 20px 0;
+}
+
+.hidden {
+  display: none !important;
+}
+
+@media (max-width: 550px) {
+  body {
+    padding: 12px 9px;
   }
 
-  updateClock();
-  setInterval(updateClock, 1000);
-
-  // SAUVEGARDE
-
-  function save() {
-    try {
-      localStorage.setItem(
-        "nebula-save",
-        JSON.stringify({
-          stage,
-          remaining,
-          started,
-          hintUsed
-        })
-      );
-    } catch {}
+  .panel {
+    padding: 18px;
   }
 
-  // AFFICHAGE DES ÉTAPES
-
-  function showStage() {
-    const s = stages[stage];
-
-    $("stageTitle").textContent = s.title;
-    $("stageText").textContent = s.text;
-    $("stageTag").textContent = `ÉTAPE 0${stage + 1}/04`;
-
-    $("count").textContent = stage;
-
-    [...$("keyTrack").children].forEach((el, i) => {
-      el.classList.toggle("filled", i < stage);
-    });
-
-    $("answer").value = "";
-    $("feedback").textContent = "";
-    $("feedback").className = "feedback";
-
-    $("hint").textContent = s.hint;
-    $("hint").classList.toggle("hidden", !hintShown);
-
-    $("hintBtn").textContent = hintShown
-      ? "MASQUER L'INDICE"
-      : "AFFICHER UN INDICE";
+  h1 {
+    letter-spacing: 2px;
   }
 
-  // CHRONOMÈTRE
-
-  function updateTimer() {
-    const m = Math.floor(remaining / 60);
-    const s = remaining % 60;
-
-    $("timer").textContent =
-      `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
-
-    $("timer").classList.toggle("danger", remaining <= 300);
-
-    $("timeBar").style.width =
-      `${Math.max(0, remaining / 1800 * 100)}%`;
+  .stats {
+    gap: 8px;
   }
 
-  function stopTimer() {
-    if (timerId) {
-      clearInterval(timerId);
-      timerId = null;
-    }
+  .stat strong {
+    font-size: 21px;
   }
 
-  function endGame() {
-    stopTimer();
-
-    game.classList.add("hidden");
-    timeout.classList.remove("hidden");
-
-    localStorage.removeItem("nebula-save");
+  table {
+    font-size: 10px;
   }
 
-  function tick() {
-    remaining--;
-
-    if (remaining <= 0) {
-      remaining = 0;
-      updateTimer();
-      endGame();
-      return;
-    }
-
-    updateTimer();
-    save();
+  td,
+  th {
+    padding: 5px;
   }
-
-  function startTimer() {
-    if (timerId) return;
-
-    timerId = setInterval(tick, 1000);
-  }
-
-  // DÉMARRAGE
-
-  function begin(resume = false) {
-    intro.classList.add("hidden");
-    ending.classList.add("hidden");
-    timeout.classList.add("hidden");
-    game.classList.remove("hidden");
-
-    started = true;
-    hintShown = false;
-
-    showStage();
-    updateTimer();
-    startTimer();
-    save();
-
-    if (resume) {
-      $("feedback").textContent =
-        "SESSION PRÉCÉDENTE RESTAURÉE.";
-    }
-  }
-
-  // VALIDATION
-
-  function validate() {
-    const value = $("answer").value
-      .trim()
-      .toUpperCase()
-      .replace(/\s+/g, "");
-
-    if (!value) {
-      $("feedback").textContent = "SAISIR UNE CLÉ AVANT VALIDATION.";
-      return;
-    }
-
-    if (value === stages[stage].answer) {
-
-      $("feedback").textContent =
-        "CLÉ ACCEPTÉE // ACCÈS AUTORISÉ.";
-
-      $("feedback").className = "feedback good";
-
-      stage++;
-      hintShown = false;
-
-      save();
-
-      if (stage === stages.length) {
-
-        stopTimer();
-
-        game.classList.add("hidden");
-        ending.classList.remove("hidden");
-
-        localStorage.removeItem("nebula-save");
-
-      } else {
-        setTimeout(showStage, 650);
-      }
-
-    } else {
-
-      $("feedback").textContent =
-        "CLÉ REFUSÉE // RÉESSAYER.";
-
-      $("feedback").className = "feedback";
-    }
-  }
-
-  // BOUTONS PRINCIPAUX
-
-  $("startBtn").addEventListener("click", () => begin());
-
-  $("validateBtn").addEventListener("click", validate);
-
-  $("answer").addEventListener("keydown", e => {
-    if (e.key === "Enter") validate();
-  });
-
-  // INDICES AVEC PÉNALITÉ DE TEMPS
-
-  $("hintBtn").addEventListener("click", () => {
-
-    const alreadyUsed = hintUsed.includes(stage);
-
-    if (!hintShown && !alreadyUsed) {
-
-      remaining = Math.max(0, remaining - 120);
-
-      hintUsed.push(stage);
-
-      updateTimer();
-      save();
-
-      $("feedback").textContent =
-        "PÉNALITÉ APPLIQUÉE : 2 MINUTES RETIRÉES.";
-
-      $("feedback").className = "feedback";
-
-      if (remaining <= 0) {
-        endGame();
-        return;
-      }
-    }
-
-    hintShown = !hintShown;
-
-    $("hint").classList.toggle("hidden", !hintShown);
-
-    $("hintBtn").textContent = hintShown
-      ? "MASQUER L'INDICE"
-      : "AFFICHER UN INDICE";
-  });
-
-  // RÉINITIALISATION
-
-  function reset() {
-    stopTimer();
-
-    stage = 0;
-    remaining = 1800;
-    started = false;
-    hintShown = false;
-    hintUsed = [];
-
-    localStorage.removeItem("nebula-save");
-
-    game.classList.add("hidden");
-    ending.classList.add("hidden");
-    timeout.classList.add("hidden");
-
-    intro.classList.remove("hidden");
-
-    const resumeButton = $("resumeButton");
-
-    if (resumeButton) {
-      resumeButton.remove();
-    }
-
-    updateTimer();
-  }
-
-  $("resetBtn").addEventListener("click", () => {
-    if (confirm("Réinitialiser toute la mission ?")) {
-      reset();
-    }
-  });
-
-  $("replayBtn").addEventListener("click", reset);
-  $("retryBtn").addEventListener("click", reset);
-
-  // REPRISE D'UNE SESSION
-
-  if (
-    saved &&
-    Number.isInteger(saved.stage) &&
-    saved.stage >= 0 &&
-    saved.stage < stages.length &&
-    Number.isFinite(saved.remaining) &&
-    saved.remaining > 0
-  ) {
-
-    stage = saved.stage;
-    remaining = saved.remaining;
-
-    hintUsed = Array.isArray(saved.hintUsed)
-      ? saved.hintUsed
-      : [];
-
-    const resume = document.createElement("button");
-
-    resume.id = "resumeButton";
-    resume.className = "secondary";
-    resume.style.marginTop = "12px";
-    resume.textContent = "REPRENDRE LA SESSION";
-
-    resume.addEventListener("click", () => begin(true));
-
-    $("intro").appendChild(resume);
-  }
-
-  updateTimer();
-
-})();
+}
