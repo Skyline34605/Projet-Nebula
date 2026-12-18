@@ -1,372 +1,356 @@
 
-:root {
-  --bg: #050b08;
-  --panel: #0a1510;
-  --green: #39ff88;
-  --green-dim: #1b9b55;
-  --text: #c5e8d2;
-  --muted: #72917d;
-  --red: #ff5c5c;
-  --border: #1b5033;
+"use strict";
+
+const TOTAL_TIME = 30 * 60;
+const SAVE_KEY = "nebula-save";
+
+const stages = [
+  {
+    title: "SIGNAL BINAIRE",
+    description: "Un premier document a été dissimulé dans un endroit où l'on conserve les aliments au frais. Retrouve le papier et utilise la table ASCII binaire.",
+    answer: "LUNE",
+    hint: "Cherche dans le réfrigérateur."
+  },
+  {
+    title: "MESSAGE DÉCALÉ",
+    description: "Un nouveau document attend dans la bibliothèque. Utilise la table de César avec un décalage de 3 pour retrouver le mot.",
+    answer: "CODE",
+    hint: "Le papier est caché dans un livre de la bibliothèque."
+  },
+  {
+    title: "TRANSMISSION MORSE",
+    description: "Une transmission a été dissimulée derrière une surface réfléchissante. Retrouve le document et décode le message avec la table Morse.",
+    answer: "HORA",
+    hint: "Regarde derrière un miroir."
+  },
+  {
+    title: "IDENTIFICATION CHIMIQUE",
+    description: "Le dernier document se trouve près d'une source de lumière. Utilise les numéros atomiques du tableau périodique pour trouver la combinaison.",
+    answer: "1087",
+    hint: "Cherche près d'une lampe. Utilise les numéros atomiques de Ne, O et N."
+  }
+];
+
+const intro = document.getElementById("intro");
+const game = document.getElementById("game");
+const victory = document.getElementById("victory");
+const failure = document.getElementById("failure");
+
+const startButton = document.getElementById("startButton");
+const resumeButton = document.getElementById("resumeButton");
+const validateButton = document.getElementById("validateButton");
+const hintButton = document.getElementById("hintButton");
+const quitButton = document.getElementById("quitButton");
+const replayButton = document.getElementById("replayButton");
+const retryButton = document.getElementById("retryButton");
+
+const timerDisplay = document.getElementById("timer");
+const progressDisplay = document.getElementById("progress");
+const progressBar = document.getElementById("progressBar");
+const stageNumber = document.getElementById("stageNumber");
+const stageTitle = document.getElementById("stageTitle");
+const stageDescription = document.getElementById("stageDescription");
+const answerInput = document.getElementById("answer");
+const feedback = document.getElementById("feedback");
+const hintText = document.getElementById("hintText");
+
+let currentStage = 0;
+let remainingTime = TOTAL_TIME;
+let hintUsed = [];
+let timerInterval = null;
+let gameRunning = false;
+
+function getSavedGame() {
+  try {
+    const saved = localStorage.getItem(SAVE_KEY);
+    if (!saved) return null;
+
+    const data = JSON.parse(saved);
+
+    if (
+      !Number.isInteger(data.currentStage) ||
+      !Number.isFinite(data.remainingTime) ||
+      data.currentStage < 0 ||
+      data.currentStage >= stages.length ||
+      data.remainingTime <= 0 ||
+      !Array.isArray(data.hintUsed)
+    ) {
+      return null;
+    }
+
+    return data;
+  } catch (error) {
+    return null;
+  }
 }
 
-* {
-  box-sizing: border-box;
+function saveGame() {
+  if (!gameRunning) return;
+
+  const data = {
+    currentStage,
+    remainingTime,
+    hintUsed
+  };
+
+  localStorage.setItem(SAVE_KEY, JSON.stringify(data));
 }
 
-body {
-  margin: 0;
-  padding: 28px 14px;
-  background:
-    linear-gradient(rgba(5, 11, 8, 0.94), rgba(5, 11, 8, 0.97)),
-    repeating-linear-gradient(0deg, #102018 0 1px, transparent 1px 3px);
-  color: var(--text);
-  font-family: "Courier New", monospace;
-  min-height: 100vh;
+function deleteSave() {
+  localStorage.removeItem(SAVE_KEY);
 }
 
-.terminal {
-  width: 100%;
-  max-width: 850px;
-  margin: 0 auto;
+function showScreen(screen) {
+  intro.classList.add("hidden");
+  game.classList.add("hidden");
+  victory.classList.add("hidden");
+  failure.classList.add("hidden");
+
+  screen.classList.remove("hidden");
 }
 
-header {
-  text-align: center;
-  padding: 25px 10px 30px;
-  border-bottom: 1px solid var(--border);
-  margin-bottom: 25px;
+function startNewGame() {
+  stopTimer();
+  currentStage = 0;
+  remainingTime = TOTAL_TIME;
+  hintUsed = [];
+
+  gameRunning = true;
+
+  deleteSave();
+  showScreen(game);
+  showStage();
+  updateTimer();
+  startTimer();
+  saveGame();
 }
 
-.topline,
-.eyebrow,
-.stat-label {
-  color: var(--green-dim);
-  font-size: 12px;
-  letter-spacing: 3px;
-}
+function resumeGame() {
+  const saved = getSavedGame();
 
-h1 {
-  color: var(--green);
-  font-size: clamp(30px, 7vw, 52px);
-  letter-spacing: 5px;
-  margin: 17px 0 5px;
-  text-shadow: 0 0 15px rgba(57, 255, 136, 0.25);
-}
-
-.subtitle {
-  letter-spacing: 5px;
-  color: var(--muted);
-  font-size: 13px;
-}
-
-.status {
-  color: var(--green);
-  font-size: 11px;
-  margin-top: 20px;
-  letter-spacing: 2px;
-}
-
-.dot {
-  display: inline-block;
-  width: 7px;
-  height: 7px;
-  background: var(--green);
-  border-radius: 50%;
-  margin-right: 7px;
-  box-shadow: 0 0 8px var(--green);
-}
-
-.panel {
-  background: rgba(10, 21, 16, 0.94);
-  border: 1px solid var(--border);
-  padding: 25px;
-  margin-bottom: 20px;
-  box-shadow: 0 0 22px rgba(0, 0, 0, 0.25);
-}
-
-h2 {
-  color: var(--green);
-  font-size: 19px;
-  letter-spacing: 2px;
-  margin-top: 0;
-}
-
-p {
-  line-height: 1.7;
-  font-size: 14px;
-}
-
-.warning {
-  color: #e4c66b;
-  border-left: 2px solid #e4c66b;
-  padding-left: 12px;
-  margin: 22px 0;
-}
-
-button {
-  display: block;
-  width: 100%;
-  padding: 14px 16px;
-  margin-top: 15px;
-  border: 1px solid var(--green);
-  background: rgba(57, 255, 136, 0.08);
-  color: var(--green);
-  font-family: inherit;
-  font-size: 13px;
-  font-weight: bold;
-  letter-spacing: 1px;
-  cursor: pointer;
-  transition: background 0.2s, color 0.2s;
-}
-
-button:hover {
-  background: var(--green);
-  color: #041008;
-}
-
-button.secondary {
-  border-color: var(--green-dim);
-  color: var(--text);
-  background: transparent;
-}
-
-button.secondary:hover {
-  background: rgba(57, 255, 136, 0.12);
-  color: var(--green);
-}
-
-button:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.stats {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  margin-bottom: 15px;
-}
-
-.stat {
-  border: 1px solid var(--border);
-  background: var(--panel);
-  padding: 15px;
-}
-
-.stat-label {
-  display: block;
-  font-size: 10px;
-  letter-spacing: 2px;
-  margin-bottom: 8px;
-}
-
-.stat strong {
-  color: var(--green);
-  font-size: 25px;
-}
-
-#timer.danger {
-  color: var(--red);
-}
-
-.progress-track {
-  height: 6px;
-  background: #14251b;
-  margin-bottom: 20px;
-}
-
-#progressBar {
-  height: 100%;
-  width: 0%;
-  background: var(--green);
-  transition: width 0.3s;
-}
-
-label {
-  display: block;
-  color: var(--green-dim);
-  font-size: 11px;
-  letter-spacing: 2px;
-  margin-top: 20px;
-  margin-bottom: 9px;
-}
-
-input {
-  width: 100%;
-  padding: 14px;
-  background: #030805;
-  border: 1px solid var(--border);
-  color: var(--green);
-  font-family: inherit;
-  font-size: 16px;
-  outline: none;
-}
-
-input:focus {
-  border-color: var(--green);
-  box-shadow: 0 0 8px rgba(57, 255, 136, 0.15);
-}
-
-#feedback {
-  min-height: 20px;
-  font-size: 13px;
-}
-
-#feedback.success {
-  color: var(--green);
-}
-
-#feedback.error {
-  color: var(--red);
-}
-
-.hint {
-  padding: 12px;
-  border-left: 2px solid #e4c66b;
-  background: rgba(228, 198, 107, 0.06);
-  color: #e4c66b;
-}
-
-.tools details {
-  border-top: 1px solid var(--border);
-  padding: 14px 0;
-}
-
-.tools summary {
-  color: var(--green);
-  cursor: pointer;
-  font-size: 13px;
-  letter-spacing: 1px;
-}
-
-.table-wrap {
-  overflow-x: auto;
-  margin-top: 14px;
-}
-
-table {
-  border-collapse: collapse;
-  width: 100%;
-  font-size: 12px;
-  text-align: center;
-}
-
-td,
-th {
-  border: 1px solid var(--border);
-  padding: 7px;
-  min-width: 28px;
-}
-
-th {
-  color: var(--green);
-  background: rgba(57, 255, 136, 0.06);
-}
-
-.ascii-table td:nth-child(2),
-.ascii-table td:nth-child(4) {
-  color: var(--green);
-}
-
-.small {
-  font-size: 12px;
-  color: var(--muted);
-}
-
-.elements {
-  display: flex;
-  gap: 10px;
-  margin-top: 15px;
-}
-
-.element {
-  border: 1px solid var(--green-dim);
-  width: 90px;
-  min-height: 95px;
-  padding: 8px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-}
-
-.element strong {
-  align-self: flex-start;
-  font-size: 10px;
-  color: var(--green-dim);
-}
-
-.element b {
-  color: var(--green);
-  font-size: 25px;
-}
-
-.element span {
-  font-size: 10px;
-  color: var(--muted);
-}
-
-.text-button {
-  border: none;
-  color: var(--muted);
-  background: transparent;
-  font-size: 11px;
-}
-
-.text-button:hover {
-  background: transparent;
-  color: var(--red);
-}
-
-.final-message {
-  color: var(--green);
-  border: 1px dashed var(--green-dim);
-  padding: 18px;
-  text-align: center;
-  font-weight: bold;
-}
-
-footer {
-  color: #466653;
-  text-align: center;
-  font-size: 10px;
-  letter-spacing: 2px;
-  padding: 20px 0;
-}
-
-.hidden {
-  display: none !important;
-}
-
-@media (max-width: 550px) {
-  body {
-    padding: 12px 9px;
+  if (!saved) {
+    startNewGame();
+    return;
   }
 
-  .panel {
-    padding: 18px;
+  currentStage = saved.currentStage;
+  remainingTime = saved.remainingTime;
+  hintUsed = saved.hintUsed;
+
+  gameRunning = true;
+
+  showScreen(game);
+  showStage();
+  updateTimer();
+  startTimer();
+  saveGame();
+}
+
+function showStage() {
+  const stage = stages[currentStage];
+
+  stageNumber.textContent =
+    "DOSSIER " + String(currentStage + 1).padStart(2, "0");
+
+  stageTitle.textContent = stage.title;
+  stageDescription.textContent = stage.description;
+
+  progressDisplay.textContent =
+    currentStage + " / " + stages.length;
+
+  progressBar.style.width =
+    (currentStage / stages.length * 100) + "%";
+
+  answerInput.value = "";
+  feedback.textContent = "";
+  feedback.className = "";
+
+  hintText.textContent = "";
+  hintText.classList.add("hidden");
+
+  hintButton.disabled = false;
+
+  if (hintUsed.includes(currentStage)) {
+    hintButton.textContent = "AFFICHER L'INDICE (DÉJÀ UTILISÉ)";
+  } else {
+    hintButton.textContent = "AFFICHER L'INDICE (-2 MIN)";
   }
 
-  h1 {
-    letter-spacing: 2px;
+  answerInput.focus();
+}
+
+function normalizeAnswer(value) {
+  return value
+    .trim()
+    .toUpperCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/\s+/g, "");
+}
+
+function validateAnswer() {
+  if (!gameRunning) return;
+
+  const userAnswer = normalizeAnswer(answerInput.value);
+  const correctAnswer = normalizeAnswer(stages[currentStage].answer);
+
+  if (!userAnswer) {
+    feedback.textContent = "ERREUR : SAISIS UNE RÉPONSE.";
+    feedback.className = "error";
+    return;
   }
 
-  .stats {
-    gap: 8px;
+  if (userAnswer === correctAnswer) {
+    feedback.textContent = "RÉPONSE ACCEPTÉE. ACCÈS AUTORISÉ.";
+    feedback.className = "success";
+
+    currentStage++;
+
+    saveGame();
+
+    if (currentStage >= stages.length) {
+      winGame();
+    } else {
+      setTimeout(() => {
+        if (!gameRunning) return;
+        showStage();
+        saveGame();
+      }, 700);
+    }
+  } else {
+    feedback.textContent = "RÉPONSE INCORRECTE. RÉESSAIE.";
+    feedback.className = "error";
+    answerInput.select();
+  }
+}
+
+function useHint() {
+  if (!gameRunning) return;
+
+  const stage = stages[currentStage];
+
+  if (!hintUsed.includes(currentStage)) {
+    remainingTime -= 120;
+
+    if (remainingTime <= 0) {
+      remainingTime = 0;
+      updateTimer();
+      saveGame();
+      endGame();
+      return;
+    }
+
+    hintUsed.push(currentStage);
+    updateTimer();
+    saveGame();
   }
 
-  .stat strong {
-    font-size: 21px;
-  }
+  hintText.textContent = "INDICE : " + stage.hint;
+  hintText.classList.remove("hidden");
 
-  table {
-    font-size: 10px;
-  }
+  hintButton.textContent = "MASQUER L'INDICE";
+}
 
-  td,
-  th {
-    padding: 5px;
+function startTimer() {
+  stopTimer();
+
+  timerInterval = setInterval(() => {
+    if (!gameRunning) return;
+
+    remainingTime--;
+
+    if (remainingTime <= 0) {
+      remainingTime = 0;
+      updateTimer();
+      saveGame();
+      endGame();
+      return;
+    }
+
+    updateTimer();
+    saveGame();
+  }, 1000);
+}
+
+function stopTimer() {
+  if (timerInterval !== null) {
+    clearInterval(timerInterval);
+    timerInterval = null;
   }
+}
+
+function updateTimer() {
+  const minutes = Math.floor(remainingTime / 60);
+  const seconds = remainingTime % 60;
+
+  timerDisplay.textContent =
+    String(minutes).padStart(2, "0") + ":" +
+    String(seconds).padStart(2, "0");
+
+  timerDisplay.classList.toggle(
+    "danger",
+    remainingTime <= 300
+  );
+}
+
+function winGame() {
+  gameRunning = false;
+  stopTimer();
+  deleteSave();
+
+  progressDisplay.textContent = "4 / 4";
+  progressBar.style.width = "100%";
+
+  showScreen(victory);
+}
+
+function endGame() {
+  gameRunning = false;
+  stopTimer();
+  deleteSave();
+
+  showScreen(failure);
+}
+
+function resetGame() {
+  gameRunning = false;
+  stopTimer();
+
+  deleteSave();
+
+  currentStage = 0;
+  remainingTime = TOTAL_TIME;
+  hintUsed = [];
+
+  resumeButton.classList.add("hidden");
+  showScreen(intro);
+}
+
+startButton.addEventListener("click", startNewGame);
+resumeButton.addEventListener("click", resumeGame);
+validateButton.addEventListener("click", validateAnswer);
+hintButton.addEventListener("click", () => {
+  if (hintText.classList.contains("hidden")) {
+    useHint();
+  } else {
+    hintText.classList.add("hidden");
+    hintButton.textContent = "AFFICHER L'INDICE";
+  }
+});
+
+quitButton.addEventListener("click", resetGame);
+replayButton.addEventListener("click", startNewGame);
+retryButton.addEventListener("click", startNewGame);
+
+answerInput.addEventListener("keydown", (event) => {
+  if (event.key === "Enter") {
+    validateAnswer();
+  }
+});
+
+// Vérifie s'il existe une ancienne partie à reprendre.
+const existingSave = getSavedGame();
+
+if (existingSave) {
+  resumeButton.classList.remove("hidden");
 }
