@@ -12,7 +12,10 @@
   <div class="scanlines" aria-hidden="true"></div>
 
   <header class="topbar">
-    <div class="brand"><span class="status-dot"></span> NÉBULA // TERMINAL DE CONFINEMENT</div>
+    <div class="brand">
+      <span class="status-dot"></span>
+      NÉBULA // TERMINAL DE CONFINEMENT
+    </div>
     <div class="top-right">
       <span id="connection">CONNEXION INSTABLE</span>
       <span id="clock">--:--:--</span>
@@ -20,6 +23,7 @@
   </header>
 
   <main class="shell">
+
     <section class="intro panel" id="intro">
       <p class="eyebrow">DOSSIER CLASSIFIÉ // ACCÈS TECHNICIEN</p>
       <h1>PROJET <span>NÉBULA</span></h1>
@@ -31,7 +35,11 @@
         Le protocole de sécurité est verrouillé.
       </div>
 
-      <p>Vous êtes le dernier technicien encore présent. Retrouvez les quatre clés dispersées dans la maison et restaurez le système avant la fin du compte à rebours.</p>
+      <p>
+        Vous êtes le dernier technicien encore présent.
+        Retrouvez les quatre clés dispersées dans la maison et restaurez
+        le système avant la fin du compte à rebours.
+      </p>
 
       <div class="mission-grid">
         <div><small>OPÉRATEUR</small><b>1 TECHNICIEN</b></div>
@@ -39,21 +47,32 @@
         <div><small>NIVEAU</small><b>DIFFICILE</b></div>
       </div>
 
-      <button class="primary" id="startBtn">INITIALISER LA MISSION</button>
-      <p class="tiny">Conseil : garde les yeux ouverts. Les indices sont cachés dans ton environnement.</p>
+      <button class="primary" id="startBtn">
+        INITIALISER LA MISSION
+      </button>
+
+      <p class="tiny">
+        Conseil : garde les yeux ouverts. Les indices sont cachés dans ton environnement.
+      </p>
     </section>
 
     <section class="game hidden" id="game">
+
       <div class="dashboard">
         <div class="panel timer-panel">
           <small>TEMPS RESTANT</small>
           <div class="timer" id="timer">30:00</div>
-          <div class="progress-track"><div id="timeBar"></div></div>
+          <div class="progress-track">
+            <div id="timeBar"></div>
+          </div>
         </div>
 
         <div class="panel progress-panel">
           <small>CLÉS RÉCUPÉRÉES</small>
-          <div class="key-count"><span id="count">0</span><span class="muted">/ 4</span></div>
+          <div class="key-count">
+            <span id="count">0</span>
+            <span class="muted">/ 4</span>
+          </div>
           <div class="key-track" id="keyTrack">
             <i></i><i></i><i></i><i></i>
           </div>
@@ -69,92 +88,151 @@
           <span class="tag" id="stageTag">ÉTAPE 01/04</span>
         </div>
 
-        <p id="stageText">Un signal a été intercepté près du réfrigérateur. Retrouve le document physique dissimulé à cet endroit.</p>
+        <p id="stageText">
+          Un signal a été intercepté près du réfrigérateur.
+          Retrouve le document physique dissimulé à cet endroit.
+        </p>
 
         <label for="answer">ENTRER LA CLÉ DE SÉCURITÉ</label>
+
         <div class="answer-row">
-          <input id="answer" autocomplete="off" spellcheck="false" placeholder="Saisir le code...">
+          <input
+            id="answer"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="Saisir le code..."
+          >
           <button class="primary" id="validateBtn">VALIDER</button>
         </div>
 
         <p class="feedback" id="feedback" role="status"></p>
 
         <div class="hint-area">
-          <button class="text-btn" id="hintBtn">AFFICHER UN INDICE</button>
+          <button class="text-btn" id="hintBtn">
+            AFFICHER UN INDICE
+          </button>
           <p id="hint" class="hint hidden"></p>
         </div>
       </section>
+
+      <!-- OUTILS DE DÉCRYPTAGE -->
 
       <section class="panel tools-panel">
         <p class="eyebrow">OUTILS DE DÉCRYPTAGE</p>
 
         <div class="tools-grid">
+
           <div class="tool">
             <h3>ROT / CÉSAR</h3>
-            <p>Décale chaque lettre pour tester un alphabet chiffré.</p>
+            <p>
+              Décale chaque lettre pour décoder un alphabet chiffré.
+            </p>
+
             <div class="tool-row">
-              <input id="caesarInput" placeholder="Texte">
-              <input id="caesarShift" type="number" value="3" min="-25" max="25" aria-label="Décalage">
+              <input id="caesarInput" placeholder="Texte à décoder">
+              <input
+                id="caesarShift"
+                type="number"
+                value="3"
+                min="-25"
+                max="25"
+                aria-label="Décalage"
+              >
               <button class="secondary" id="caesarBtn">DÉCODER</button>
             </div>
+
             <output id="caesarOutput"></output>
           </div>
 
           <div class="tool">
             <h3>MORSE</h3>
-            <p>Décode les points et les traits séparés par des espaces.</p>
+            <p>
+              Décode les points et les traits séparés par des espaces.
+            </p>
+
             <div class="tool-row">
-              <input id="morseInput" placeholder="Entrer le Morse">
+              <input id="morseInput" placeholder=".... --- .-. .-">
               <button class="secondary" id="morseBtn">DÉCODER</button>
             </div>
+
             <output id="morseOutput"></output>
           </div>
 
           <div class="tool">
             <h3>BINAIRE ASCII</h3>
-            <p>Convertit des groupes de 8 bits en texte.</p>
+            <p>
+              Convertit des groupes de 8 bits en texte.
+            </p>
+
             <div class="tool-row">
-              <input id="binaryInput" placeholder="Entrer le binaire">
+              <input id="binaryInput" placeholder="01000001 01000010">
               <button class="secondary" id="binaryBtn">DÉCODER</button>
             </div>
+
             <output id="binaryOutput"></output>
           </div>
 
           <div class="tool">
             <h3>TABLEAU PÉRIODIQUE</h3>
-            <p>Quelques numéros atomiques utiles : Ne = 10, O = 8, N = 7.</p>
+            <p>
+              Quelques numéros atomiques utiles :
+            </p>
+
             <div class="periodic">
               <span>Ne<small>10</small></span>
               <span>O<small>8</small></span>
               <span>N<small>7</small></span>
             </div>
           </div>
+
         </div>
       </section>
 
-      <button class="reset-btn" id="resetBtn">RÉINITIALISER LA MISSION</button>
+      <button class="reset-btn" id="resetBtn">
+        RÉINITIALISER LA MISSION
+      </button>
+
     </section>
 
     <section class="panel ending hidden" id="ending">
       <p class="eyebrow">PROTOCOLE RESTAURÉ</p>
       <h1>MISSION <span>ACCOMPLIE</span></h1>
+
       <div class="success-mark">ACCESS GRANTED</div>
-      <p>Les quatre clés ont été authentifiées. NÉBULA est désormais neutralisée et le laboratoire est sécurisé.</p>
+
+      <p>
+        Les quatre clés ont été authentifiées.
+        NÉBULA est désormais neutralisée et le laboratoire est sécurisé.
+      </p>
+
       <p class="final-clue">
         DERNIÈRE INSTRUCTION :<br>
         <strong>La récompense se trouve dans le placard à vêtements.</strong>
       </p>
-      <button class="secondary" id="replayBtn">RECOMMENCER</button>
+
+      <button class="secondary" id="replayBtn">
+        RECOMMENCER
+      </button>
     </section>
 
     <section class="panel ending hidden" id="timeout">
       <p class="eyebrow">ÉCHEC DE CONFINEMENT</p>
       <h1>TEMPS <span>ÉCOULÉ</span></h1>
-      <p>Le compte à rebours est arrivé à zéro. Le protocole n’a pas été restauré à temps.</p>
-      <button class="primary" id="retryBtn">RELANCER LA MISSION</button>
+
+      <p>
+        Le compte à rebours est arrivé à zéro.
+        Le protocole n’a pas été restauré à temps.
+      </p>
+
+      <button class="primary" id="retryBtn">
+        RELANCER LA MISSION
+      </button>
     </section>
 
-    <footer>NEBULA SYSTEMS // TERMINAL LOCAL // VERSION 1.0</footer>
+    <footer>
+      NEBULA SYSTEMS // TERMINAL LOCAL // VERSION 1.0
+    </footer>
+
   </main>
 
   <script src="script.js"></script>
