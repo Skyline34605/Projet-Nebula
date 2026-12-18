@@ -1,89 +1,160 @@
 
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
+  <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07110d">
   <title>PROJET NÉBULA — Le dernier protocole</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <main class="terminal">
-    <header>
-      <div class="brand">NÉBULA / TERMINAL SÉCURISÉ</div>
-      <div class="status">● SYSTÈME EN LIGNE</div>
-    </header>
+  <div class="scanlines" aria-hidden="true"></div>
 
-    <section class="hero">
-      <p class="eyebrow">ARCHIVE CLASSIFIÉE · ACCÈS RESTREINT</p>
-      <h1>LE DERNIER<br><span>PROTOCOLE</span></h1>
-      <p>
-        Une séquence de récupération a été déclenchée.
-        Retrouve les documents physiques dissimulés dans la maison,
-        déchiffre chaque code et entre le résultat dans ce terminal.
-      </p>
+  <header class="topbar">
+    <div class="brand"><span class="status-dot"></span> NÉBULA // TERMINAL DE CONFINEMENT</div>
+    <div class="top-right">
+      <span id="connection">CONNEXION INSTABLE</span>
+      <span id="clock">--:--:--</span>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="intro panel" id="intro">
+      <p class="eyebrow">DOSSIER CLASSIFIÉ // ACCÈS TECHNICIEN</p>
+      <h1>PROJET <span>NÉBULA</span></h1>
+      <p class="subtitle">LE DERNIER PROTOCOLE</p>
+
+      <div class="alert">
+        <strong>ALERTE SYSTÈME</strong><br>
+        L’intelligence artificielle NÉBULA a perdu le contrôle du laboratoire.
+        Le protocole de sécurité est verrouillé.
+      </div>
+
+      <p>Vous êtes le dernier technicien encore présent. Retrouvez les quatre clés dispersées dans la maison et restaurez le système avant la fin du compte à rebours.</p>
+
+      <div class="mission-grid">
+        <div><small>OPÉRATEUR</small><b>1 TECHNICIEN</b></div>
+        <div><small>TEMPS DISPONIBLE</small><b>30 MINUTES</b></div>
+        <div><small>NIVEAU</small><b>DIFFICILE</b></div>
+      </div>
+
+      <button class="primary" id="startBtn">INITIALISER LA MISSION</button>
+      <p class="tiny">Conseil : garde les yeux ouverts. Les indices sont cachés dans ton environnement.</p>
     </section>
 
-    <section class="dashboard">
-      <div class="panel">
-        <p class="label">TEMPS RESTANT</p>
-        <div id="timer">30:00</div>
-        <div class="track"><div id="timer-bar"></div></div>
-      </div>
-
-      <div class="panel">
-        <p class="label">PROGRESSION</p>
-        <div class="progress-number"><span id="completed">0</span>/4</div>
-        <div class="track"><div id="progress-bar"></div></div>
-      </div>
-    </section>
-
-    <section class="panel mission" id="mission">
-      <p class="eyebrow">DIRECTIVE ACTIVE</p>
-      <div class="mission-head">
-        <h2 id="step-title">Point de recherche 01</h2>
-        <span id="step-tag">ÉTAPE 01 / 04</span>
-      </div>
-
-      <div class="clue-box">
-        <p class="label">INDICE DE LOCALISATION</p>
-        <p id="clue">
-          Le froid conserve bien plus que les aliments.
-          Cherche là où la température reste basse.
-        </p>
-      </div>
-
-      <p class="instruction">
-        Trouve le papier caché à cet endroit.
-        Déchiffre le code inscrit dessus, puis saisis
-        le résultat dans le terminal.
-      </p>
-
-      <form id="answer-form">
-        <label for="answer">MOT DE PASSE / CODE DÉCHIFFRÉ</label>
-        <div class="input-row">
-          <input id="answer" type="text"
-            placeholder="Saisir le résultat..."
-            autocomplete="off" required>
-          <button type="submit">VALIDER ↗</button>
+    <section class="game hidden" id="game">
+      <div class="dashboard">
+        <div class="panel timer-panel">
+          <small>TEMPS RESTANT</small>
+          <div class="timer" id="timer">30:00</div>
+          <div class="progress-track"><div id="timeBar"></div></div>
         </div>
-        <p id="feedback"></p>
-      </form>
+
+        <div class="panel progress-panel">
+          <small>CLÉS RÉCUPÉRÉES</small>
+          <div class="key-count"><span id="count">0</span><span class="muted">/ 4</span></div>
+          <div class="key-track" id="keyTrack">
+            <i></i><i></i><i></i><i></i>
+          </div>
+        </div>
+      </div>
+
+      <section class="panel mission-panel">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">MISSION EN COURS</p>
+            <h2 id="stageTitle">CLÉ 01 // SIGNAL BINAIRE</h2>
+          </div>
+          <span class="tag" id="stageTag">ÉTAPE 01/04</span>
+        </div>
+
+        <p id="stageText">Un signal a été intercepté près du réfrigérateur. Retrouve le document physique dissimulé à cet endroit.</p>
+
+        <label for="answer">ENTRER LA CLÉ DE SÉCURITÉ</label>
+        <div class="answer-row">
+          <input id="answer" autocomplete="off" spellcheck="false" placeholder="Saisir le code...">
+          <button class="primary" id="validateBtn">VALIDER</button>
+        </div>
+
+        <p class="feedback" id="feedback" role="status"></p>
+
+        <div class="hint-area">
+          <button class="text-btn" id="hintBtn">AFFICHER UN INDICE</button>
+          <p id="hint" class="hint hidden"></p>
+        </div>
+      </section>
+
+      <section class="panel tools-panel">
+        <p class="eyebrow">OUTILS DE DÉCRYPTAGE</p>
+
+        <div class="tools-grid">
+          <div class="tool">
+            <h3>ROT / CÉSAR</h3>
+            <p>Décale chaque lettre pour tester un alphabet chiffré.</p>
+            <div class="tool-row">
+              <input id="caesarInput" placeholder="Texte">
+              <input id="caesarShift" type="number" value="3" min="-25" max="25" aria-label="Décalage">
+              <button class="secondary" id="caesarBtn">DÉCODER</button>
+            </div>
+            <output id="caesarOutput"></output>
+          </div>
+
+          <div class="tool">
+            <h3>MORSE</h3>
+            <p>Décode les points et les traits séparés par des espaces.</p>
+            <div class="tool-row">
+              <input id="morseInput" placeholder="Entrer le Morse">
+              <button class="secondary" id="morseBtn">DÉCODER</button>
+            </div>
+            <output id="morseOutput"></output>
+          </div>
+
+          <div class="tool">
+            <h3>BINAIRE ASCII</h3>
+            <p>Convertit des groupes de 8 bits en texte.</p>
+            <div class="tool-row">
+              <input id="binaryInput" placeholder="Entrer le binaire">
+              <button class="secondary" id="binaryBtn">DÉCODER</button>
+            </div>
+            <output id="binaryOutput"></output>
+          </div>
+
+          <div class="tool">
+            <h3>TABLEAU PÉRIODIQUE</h3>
+            <p>Quelques numéros atomiques utiles : Ne = 10, O = 8, N = 7.</p>
+            <div class="periodic">
+              <span>Ne<small>10</small></span>
+              <span>O<small>8</small></span>
+              <span>N<small>7</small></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <button class="reset-btn" id="resetBtn">RÉINITIALISER LA MISSION</button>
     </section>
 
-    <section class="panel final hidden" id="final-panel">
+    <section class="panel ending hidden" id="ending">
       <p class="eyebrow">PROTOCOLE RESTAURÉ</p>
-      <h2>ACCÈS FINAL AUTORISÉ</h2>
-      <p>
-        Les quatre séquences ont été validées.
-        Le dernier élément est dissimulé dans le placard à vêtements.
+      <h1>MISSION <span>ACCOMPLIE</span></h1>
+      <div class="success-mark">ACCESS GRANTED</div>
+      <p>Les quatre clés ont été authentifiées. NÉBULA est désormais neutralisée et le laboratoire est sécurisé.</p>
+      <p class="final-clue">
+        DERNIÈRE INSTRUCTION :<br>
+        <strong>La récompense se trouve dans le placard à vêtements.</strong>
       </p>
-      <div class="final-code">NÉBULA — ACCÈS AUTORISÉ</div>
+      <button class="secondary" id="replayBtn">RECOMMENCER</button>
     </section>
 
-    <footer>
-      PROJET NÉBULA · DOSSIER 07-A
-    </footer>
+    <section class="panel ending hidden" id="timeout">
+      <p class="eyebrow">ÉCHEC DE CONFINEMENT</p>
+      <h1>TEMPS <span>ÉCOULÉ</span></h1>
+      <p>Le compte à rebours est arrivé à zéro. Le protocole n’a pas été restauré à temps.</p>
+      <button class="primary" id="retryBtn">RELANCER LA MISSION</button>
+    </section>
+
+    <footer>NEBULA SYSTEMS // TERMINAL LOCAL // VERSION 1.0</footer>
   </main>
 
   <script src="script.js"></script>
